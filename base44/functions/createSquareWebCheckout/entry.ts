@@ -112,10 +112,18 @@ export default async function (req: Request) {
       clientDiscount: authoritativeDiscount,
       clientHappyHourDiscount: happyHourDiscount,
       clientBundleDiscount: bundleDiscount,
+      adoptServerTotals: true,
       promoDiscount,
     });
     if (!pricing.ok) {
       return Response.json({ error: pricing.error || 'Price verification failed' }, { status: 400 });
+    }
+
+    // Issue #371: a money disagreement is no longer a lost sale. The order is saved
+    // and the payment page is opened for the server's own total, which is the number
+    // the customer sees before paying.
+    if (pricing.priceAdjusted) {
+      console.warn('createSquareWebCheckout: charged the server total instead of refusing —', JSON.stringify(pricing.priceAdjusted));
     }
 
     const orderNumber = Date.now().toString().slice(-6);

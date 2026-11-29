@@ -109,6 +109,9 @@ export interface PricingResult {
   // from the same numbers the guard just verified.
   lineUnitPrices?: Array<{ index: number; unitPrice: number }>;
   serverTotals?: { subtotal: number; happyHourDiscount: number; bundleDiscount: number; tax: number; deliveryFee: number; total: number };
+  // Issue #371: set when the caller asked to charge the server total instead of
+  // refusing a sale over a disagreement about money.
+  priceAdjusted?: { label: string; serverVal: number; clientVal: number } | null;
 }
 
 // Recompute and validate an order's pricing. `clientTotal` is the amount the
@@ -126,6 +129,10 @@ export async function verifyOrderPricing(base44: any, opts: {
   clientDiscount?: number;
   clientHappyHourDiscount?: number;
   clientBundleDiscount?: number;
+  // Wesley, Nov 29 2026: "we have lost several sales because of this issue fix it,
+  // or get rid of the gate that you cant fix". A caller that sets this charges the
+  // SERVER total when the two sides disagree, instead of refusing the order.
+  adoptServerTotals?: boolean;
   // Set only by a caller that has already proven the customer holds today's
   // unused free-shake win. The amount is never taken from the client: it is the
   // authoritative price of the most expensive shake line below.
@@ -139,7 +146,7 @@ export async function verifyOrderPricing(base44: any, opts: {
     items, orderType, deliveryAddress,
     clientSubtotal, clientDeliveryFee, clientTax, clientTotal,
     clientTip = 0, clientDiscount = 0, clientHappyHourDiscount = 0, clientBundleDiscount = 0,
-    freeShakePrize = false, promoDiscount = 0,
+    freeShakePrize = false, promoDiscount = 0, adoptServerTotals = false,
   } = opts;
 
   if (!items || items.length === 0) return { ok: false, error: 'No items provided' };
@@ -365,6 +372,7 @@ export async function verifyOrderPricing(base44: any, opts: {
   );
 
   // ── Validate each authoritative component against the client ──
+  let priceAdjusted: { label: string; serverVal: number; clientVal: number } | null = null;
   const checks: Array<[number, number, string]> = [
     [serverSubtotal, clientSubtotal, 'subtotal'],
     [serverHappyHour, clientHappyHourDiscount, 'happy hour discount'],
@@ -375,6 +383,11 @@ export async function verifyOrderPricing(base44: any, opts: {
   ];
   for (const [serverVal, clientVal, label] of checks) {
     if (Math.abs(round2(serverVal) - round2(clientVal)) * 100 > TOLERANCE_CENTS) {
+      if (adoptServerTotals) {
+        priceAdjusted = { label, serverVal: round2(serverVal), clientVal: round2(clientVal) };
+        warnings.push(`Price adjusted to the server total (${label}: server ${round2(serverVal)} vs client ${round2(clientVal)})`);
+        break;
+      }
       return {
         ok: false,
         error: `Price verification failed: ${label} mismatch (server ${round2(serverVal)} vs client ${round2(clientVal)}). Please refresh the menu and try again.`,
@@ -400,9 +413,12 @@ export async function verifyOrderPricing(base44: any, opts: {
     promoDiscount: serverPromo,
     freeShakeDiscount: serverFreeShake,
     tip: serverTip,
-    total: round2(clientTotal), // validated — charge what the customer saw
+    // A mismatch that was adopted is charged at the server total; everything else
+    // is charged at the amount the customer saw.
+    total: priceAdjusted ? round2(serverTotal) : round2(clientTotal),
     warnings,
     lineUnitPrices,
     serverTotals: { subtotal: serverSubtotal, happyHourDiscount: serverHappyHour, bundleDiscount: serverBundleDiscount, tax: serverTax, deliveryFee: serverDeliveryFee, total: serverTotal },
+    priceAdjusted,
   };
 }
