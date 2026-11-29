@@ -19,6 +19,12 @@ import FindSmashiePromo from '@/components/findSmashie/FindSmashiePromo';
 
 const TIKTOK_VIDEOS = [
   {
+    url: 'https://www.tiktok.com/@lukefoods/video/7713305997787352334',
+    creator: 'lukefoods',
+    title: 'This 1964 Institution STILL Serves Some Of The Best Burgers, Onion Rings And Hot Fudge Cake: Ever!',
+    subtitle: '1.5K likes · 237 shares',
+  },
+  {
     url: 'https://www.tiktok.com/@bigscottexperiences/video/7700747406803012877',
     creator: 'bigscottexperiences',
     title: "Big Scott Food Review: Joyce's Flavor Isle in Smiths Grove, KY",
@@ -59,6 +65,16 @@ const FACEBOOK_REELS = [
     url: 'https://www.facebook.com/reel/2480054055733414/',
     title: 'Real hand-pattied burgers at Flavor Isle | Smiths Grove, Ky',
     creator: 'Brandon Jarrett',
+  },
+];
+
+const FACEBOOK_POSTS = [
+  {
+    type: 'facebook_post',
+    url: 'https://www.facebook.com/luke.collins.1401/posts/2915678895467770/',
+    title: 'One of the BEST gems in Kentucky is found at Flavor Isle in Smiths Grove! I rated it a 9/10',
+    creator: 'Luke Collins',
+    subtitle: '9/10 rating · 391 reactions',
   },
 ];
 
@@ -163,6 +179,9 @@ export default function Reviews() {
             ))}
             {FACEBOOK_REELS.map((v, i) => (
               <LazyEmbed key={`fb-${i}`} {...v} />
+            ))}
+            {FACEBOOK_POSTS.map((v, i) => (
+              <LazyEmbed key={`fbp-${i}`} {...v} />
             ))}
             <LazyEmbed {...INSTAGRAM_REEL} />
           </div>

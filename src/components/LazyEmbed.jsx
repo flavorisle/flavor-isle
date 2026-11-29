@@ -49,7 +49,7 @@ export default function LazyEmbed({ type, url, title, subtitle, creator }) {
         <button
           onClick={() => setActivated(true)}
           className="w-14 h-14 rounded-full bg-midnight-cherry/10 flex items-center justify-center mb-4 hover:bg-midnight-cherry/20 transition-colors"
-          aria-label={`Load ${type} video`}
+          aria-label={`Load ${type === 'facebook_post' ? 'post' : 'video'}`}
         >
           <Play size={24} className="text-midnight-cherry" />
         </button>
@@ -62,7 +62,7 @@ export default function LazyEmbed({ type, url, title, subtitle, creator }) {
           onClick={() => setActivated(true)}
           className="btn-cherry px-5 py-2 text-xs font-heading mt-2"
         >
-          Load Video
+          {type === 'facebook_post' ? 'Load Post' : 'Load Video'}
         </button>
         <a
           href={openUrl}
@@ -112,6 +112,25 @@ export default function LazyEmbed({ type, url, title, subtitle, creator }) {
 
   if (type === 'facebook') {
     const pluginUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=true`;
+    return (
+      <div ref={ref} className="card-diner overflow-hidden">
+        <iframe
+          src={pluginUrl}
+          width="100%"
+          height="580"
+          frameBorder="0"
+          scrolling="no"
+          allowFullScreen
+          allow="autoplay; encrypted-media; picture-in-picture"
+          title={title}
+          style={{ border: 'none', borderRadius: '0.75rem' }}
+        />
+      </div>
+    );
+  }
+
+  if (type === 'facebook_post') {
+    const pluginUrl = `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=true&width=500`;
     return (
       <div ref={ref} className="card-diner overflow-hidden">
         <iframe
