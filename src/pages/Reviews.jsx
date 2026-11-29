@@ -78,11 +78,20 @@ const FACEBOOK_POSTS = [
   },
 ];
 
-const INSTAGRAM_REEL = {
-  type: 'instagram',
-  url: 'https://www.instagram.com/reel/DarDRBmt4Es/embed',
-  title: "Anytime I'm in Smiths Grove I'm stopping by Flavor Isle",
-};
+const INSTAGRAM_POSTS = [
+  {
+    type: 'instagram',
+    url: 'https://www.instagram.com/p/DgTRJjZFsCK/embed',
+    title: 'Took my uncle to Flavor Isle for the first time',
+    creator: 'lukefoods_',
+    subtitle: '876 likes · 12 comments',
+  },
+  {
+    type: 'instagram',
+    url: 'https://www.instagram.com/reel/DarDRBmt4Es/embed',
+    title: "Anytime I'm in Smiths Grove I'm stopping by Flavor Isle",
+  },
+];
 
 // ── Photo-forward review wall (issue #339) ──
 // A dish tag is only ever a dish the reviewer named in their own words: the
@@ -183,7 +192,9 @@ export default function Reviews() {
             {FACEBOOK_POSTS.map((v, i) => (
               <LazyEmbed key={`fbp-${i}`} {...v} />
             ))}
-            <LazyEmbed {...INSTAGRAM_REEL} />
+            {INSTAGRAM_POSTS.map((v, i) => (
+              <LazyEmbed key={`ig-${i}`} {...v} />
+            ))}
           </div>
         </div>
       </section>
