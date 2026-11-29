@@ -169,14 +169,28 @@ export async function verifyOrderPricing(base44: any, opts: {
 
   const allMenuItems = await base44.asServiceRole.entities.MenuItem.list('-updated_date', 500);
   const menuBySquareId = new Map<string, any>();
-  // Name index: a line that arrives without a catalog id is still priced from the
-  // catalog when its name matches a live menu item, so a cart can never be charged
-  // a client-supplied price for real food.
   const menuByName = new Map<string, any>();
+  // Archived Square items stay in MenuItem so the admin panel can list them, but
+  // they must never set a price. Wesley, Nov 29 2026: "you are pulling archived
+  // items from square which are no longer in use". The archived duplicates carry
+  // old prices (Cheeseburger $5.19, French Fries $3.09) next to the live rows for
+  // the same food, so a cart line holding an archived id would be priced from the
+  // dead row. Live rows fill both maps first; an archived row only gets a name slot
+  // when no live row claims that name, so a genuinely discontinued item still
+  // resolves to itself instead of becoming unpriceable.
+  const isLiveMenuRow = (mi: any) => !!mi && mi.is_available !== false;
+  const archivedByName = new Map<string, any>();
   for (const mi of (allMenuItems || [])) {
-    if (mi.square_item_id) menuBySquareId.set(mi.square_item_id, mi);
     const nameKey = normalizeItemName(mi?.name);
-    if (nameKey && !menuByName.has(nameKey)) menuByName.set(nameKey, mi);
+    if (isLiveMenuRow(mi)) {
+      if (mi.square_item_id) menuBySquareId.set(mi.square_item_id, mi);
+      if (nameKey && !menuByName.has(nameKey)) menuByName.set(nameKey, mi);
+    } else if (nameKey && !archivedByName.has(nameKey)) {
+      archivedByName.set(nameKey, mi);
+    }
+  }
+  for (const [nameKey, mi] of archivedByName) {
+    if (!menuByName.has(nameKey)) menuByName.set(nameKey, mi);
   }
 
   // Combo Isle: a box is a main + a side + a drink in one comboGroup. A group
@@ -203,8 +217,11 @@ export async function verifyOrderPricing(base44: any, opts: {
     // Catalog id first. Without one, resolve by name so the line is still priced
     // from the menu rather than from the client's number.
     const nameKey = normalizeItemName(item?.name);
-    const menuItem = sqId
-      ? menuBySquareId.get(sqId)
+    const byId = sqId ? menuBySquareId.get(sqId) : null;
+    // An id that only an archived row answers falls through to the live row for the
+    // same food, so the customer pays today's price instead of a dead one.
+    const menuItem = isLiveMenuRow(byId)
+      ? byId
       : nameKey
         ? menuByName.get(nameKey)
         : null;
