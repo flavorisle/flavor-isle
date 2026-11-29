@@ -7,6 +7,12 @@ import { sendOrderPreparingEmail, sendOrderReadyEmail, sendOrderCompletedEmail }
 // still texted. Anything else is logged as skipped and never sent.
 const ALLOWED_MILESTONES = new Set(['confirmed', 'ready', 'cancelled']);
 
+// Issue #368 (approved Nov 29, 2026): never text a past order. When the Square
+// status sync catches up after a stall it computes every milestone it missed;
+// without this guard it texts customers about orders that already finished.
+// 90 minutes is the agreed ceiling.
+const STALE_ORDER_MINUTES = 90;
+
 // Email fallback — GitHub issue #158, approved by Wesley Nov 5 2026 9:06 PM CT.
 // Email is a backup, not a second channel: it fires only on a genuine
 // non-delivery (Twilio failure, no consent, no phone, texts disabled).
@@ -101,6 +107,17 @@ async function sendStatusText(base44, order, milestone, options = {}) {
       status_at: new Date().toISOString(),
     });
     return { sent: false, skipped: true, reason: 'Milestone text retired', log_id: retired.id, fallback_eligible: false, fallback_reason: 'Milestone text retired' };
+  }
+  const orderAnchor = order.created_date || order.updated_date;
+  const orderAgeMinutes = orderAnchor ? (Date.now() - new Date(orderAnchor).getTime()) / 60000 : 0;
+  if (orderAgeMinutes > STALE_ORDER_MINUTES) {
+    const stale = await base44.asServiceRole.entities.SmsDeliveryLog.create({
+      order_id: order.id, order_number: order.order_number, customer_name: order.customer_name || '',
+      phone: normalizePhone(order.customer_phone) || '', milestone, body: '',
+      status: 'skipped', reason: `Past-order text suppressed (order is ${Math.round(orderAgeMinutes)} minutes old)`,
+      status_at: new Date().toISOString(),
+    });
+    return { sent: false, skipped: true, reason: 'Past-order text suppressed', log_id: stale.id, fallback_eligible: false, fallback_reason: 'Past-order text suppressed' };
   }
   const prior = await base44.asServiceRole.entities.SmsDeliveryLog.filter({ order_id: order.id, milestone });
   if ((prior || []).some((r) => ['queued', 'sent', 'delivered'].includes(r.status))) {
