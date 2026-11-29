@@ -92,6 +92,24 @@ export default function DateNight() {
         </div>
       </section>
 
+      <section className="py-14 px-4 sm:px-6 bg-white">
+        <div className="max-w-4xl mx-auto">
+          <p className="font-heading uppercase tracking-widest text-sm text-midnight-cherry mb-3">Smiths Grove love stories</p>
+          <h2 className="font-heading text-3xl sm:text-4xl text-obsidian-roast mb-4">Engaged at Flavor Isle</h2>
+          <div className="space-y-4 text-muted-foreground leading-relaxed">
+            <p>
+              Flavor Isle has been part of Smiths Grove love stories for a long time. Years ago, our grandparents got engaged right here at the diner. When the wedding was over and it was time to leave on their honeymoon, they stopped in to eat before they left town.
+            </p>
+            <p>
+              That is still the kind of night we like to be part of: a first date, a proposal, an anniversary, or a plain Tuesday when the two of you just want a burger and a shake.
+            </p>
+            <p>
+              No reservation needed. Order online or at the walk-up window, take your shakes out to the patio, and stay as long as you like.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* The one card into the standalone Date Night for Two page (issue #358).
           Every word of this page's own copy is untouched. */}
       <section className="px-4 sm:px-6 pb-14">
