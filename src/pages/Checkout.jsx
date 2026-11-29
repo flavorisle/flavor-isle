@@ -52,6 +52,7 @@ export default function Checkout() {
   // changes what is being ordered drops it, so the amount they pay always matches
   // what is on the screen.
   const [pendingOrder, setPendingOrder] = useState(null);
+  const [serverFix, setServerFix] = useState(null);
 
   // Before the store opens for pickup, ready times are clamped to opening —
   // show "from {open}" on the order-type tiles instead of a minute estimate.
@@ -265,6 +266,20 @@ export default function Checkout() {
   // toFixed (which is what produced the $3.44 / $3.45 mismatch).
   const totalWithTip = fromCents(toCents(Math.max(0, total - rewardDiscount - promoDiscount - freeShakeDiscount)) + toCents(tipAmount));
 
+  // Issue #370: when the pay button is refused on price, the guard's own numbers
+  // are adopted so the customer sees the real total and one more tap pays. The
+  // server stays the only authority on what anything costs.
+  const money = serverFix;
+  const shownSubtotal = money ? money.subtotal : subtotal;
+  const shownDeliveryFee = money ? money.deliveryFee : deliveryFee;
+  const shownTax = money ? money.tax : tax;
+  const shownHappyHour = money ? money.happyHourDiscount : happyHourDiscount;
+  const shownBundle = money ? money.bundleDiscount : bundleDiscount;
+  const shownTotal = money ? money.total : totalWithTip;
+
+  // Clear the adopted numbers whenever the order changes underneath them.
+  useEffect(() => { setServerFix(null); }, [subtotal, tipAmount, cartItems, orderType, pickupMethod, appliedReward, appliedPromo]);
+
   // Single combined ready-by label: "~N min · clock time". For ASAP the clock
   // time is order time + prep minutes; for a scheduled order it's the chosen slot.
   const readyAt = schedule.scheduledFor
@@ -422,8 +437,8 @@ export default function Checkout() {
         pickupMethod,
         customer: { name: fullName, email: form.email, phone: form.phone, address: form.address, table: form.table },
         instructions: instructionsWithExtras,
-        subtotal, deliveryFee, tax, total: totalWithTip, tip: tipAmount,
-        discount: rewardDiscount, redemptionId: appliedReward?.tierId || null, happyHourDiscount, bundleDiscount,
+        subtotal: shownSubtotal, deliveryFee: shownDeliveryFee, tax: shownTax, total: shownTotal, tip: tipAmount,
+        discount: rewardDiscount, redemptionId: appliedReward?.tierId || null, happyHourDiscount: shownHappyHour, bundleDiscount: shownBundle,
         // The code only — the server prices it and refuses anything invalid.
         promoCode: appliedPromo?.code || undefined,
         // Tells the server a free shake is in play; it re-checks the prize and
@@ -476,6 +491,11 @@ export default function Checkout() {
           noteCheckout();
           return;
         }
+        if (repriced?.totals) {
+          setServerFix(repriced.totals);
+          setError(`The menu price on this order changed. Your new total is $${Number(repriced.totals.total).toFixed(2)}. Tap the pay button again to continue.`);
+          return;
+        }
       }
       setError(refusal);
       noteCheckout({ blocked_reason: refusal });
@@ -489,6 +509,11 @@ export default function Checkout() {
         if (repriced?.ok && repriced.changed > 0) {
           setError('');
           noteCheckout();
+          return;
+        }
+        if (repriced?.totals) {
+          setServerFix(repriced.totals);
+          setError(`The menu price on this order changed. Your new total is $${Number(repriced.totals.total).toFixed(2)}. Tap the pay button again to continue.`);
           return;
         }
       }
@@ -923,29 +948,29 @@ export default function Checkout() {
 
               <div className="border-t border-border pt-3 space-y-2 text-sm mb-4">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Subtotal</span><span>${subtotal.toFixed(2)}</span>
+                  <span>Subtotal</span><span>${shownSubtotal.toFixed(2)}</span>
                 </div>
-                {deliveryFee > 0 && (
+                {shownDeliveryFee > 0 && (
                   <div className="flex justify-between text-muted-foreground">
-                    <span>Delivery</span><span>${deliveryFee.toFixed(2)}</span>
+                    <span>Delivery</span><span>${shownDeliveryFee.toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Tax (6%)</span><span>${tax.toFixed(2)}</span>
+                  <span>Tax (6%)</span><span>${shownTax.toFixed(2)}</span>
                 </div>
                 {tipAmount > 0 && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>Tip</span><span>${tipAmount.toFixed(2)}</span>
                   </div>
                 )}
-                {happyHourDiscount > 0 && (
+                {shownHappyHour > 0 && (
                   <div className="flex justify-between text-midnight-cherry font-semibold">
-                    <span>Happy Hour — Unbeatable Value (online)</span><span>−${happyHourDiscount.toFixed(2)}</span>
+                    <span>Happy Hour — Unbeatable Value (online)</span><span>−${shownHappyHour.toFixed(2)}</span>
                   </div>
                 )}
-                {bundleDiscount > 0 && (
+                {shownBundle > 0 && (
                   <div className="flex justify-between text-midnight-cherry font-semibold">
-                    <span>{bundleLabelForCart(cartItems)}</span><span>−${bundleDiscount.toFixed(2)}</span>
+                    <span>{bundleLabelForCart(cartItems)}</span><span>−${shownBundle.toFixed(2)}</span>
                   </div>
                 )}
                 {rewardDiscount > 0 && (
@@ -964,7 +989,7 @@ export default function Checkout() {
                   </div>
                 )}
                 <div className="flex justify-between font-heading text-obsidian-roast text-base pt-2 border-t border-border">
-                  <span>Total</span><span>${totalWithTip.toFixed(2)}</span>
+                  <span>Total</span><span>${shownTotal.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -997,7 +1022,7 @@ export default function Checkout() {
                       {loading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
-                      <>{pendingOrder ? 'Pay' : 'Continue to Payment'} · ${totalWithTip.toFixed(2)}</>
+                      <>{pendingOrder ? 'Pay' : 'Continue to Payment'} · ${shownTotal.toFixed(2)}</>
                       )}
                     </button>
                     <div className="mt-3">
@@ -1023,7 +1048,7 @@ export default function Checkout() {
           {loading ? (
             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : (
-            <>{pendingOrder ? 'Pay' : 'Continue to Payment'} · ${totalWithTip.toFixed(2)}</>
+            <>{pendingOrder ? 'Pay' : 'Continue to Payment'} · ${shownTotal.toFixed(2)}</>
           )}
         </button>
       </div>

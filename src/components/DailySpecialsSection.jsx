@@ -4,11 +4,16 @@ import { base44 } from '@/api/base44Client';
 import { useCart } from '@/context/CartContext';
 import { isExcludedFromMarketing } from '@/lib/menuMarketing';
 import { optimizedImageUrl } from '@/lib/utils';
+import ModifierModal from './ModifierModal';
+import { withShakeFlavorLevel } from './ShakeFlavorControl';
+import { isSaltQuestionItem, saltNoteText } from '@/lib/sideSalt';
 
 export default function DailySpecialsSection() {
   const [specials, setSpecials] = useState([]);
   const [current, setCurrent] = useState(0);
-  const { addItem, setIsCartOpen } = useCart();
+  const [sheetItem, setSheetItem] = useState(null);
+  const [loadingSheet, setLoadingSheet] = useState(false);
+  const { addItem, setIsCartOpen, orderingEnabled } = useCart();
 
   useEffect(() => {
     loadSpecials();
@@ -42,17 +47,42 @@ export default function DailySpecialsSection() {
 
   const special = specials[current];
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
+    if (!orderingEnabled) return;
+    setLoadingSheet(true);
+    try {
+      const record = await base44.entities.MenuItem.get(special.menu_item_id);
+      if (!record) return;
+      if ((record.modifiers && record.modifiers.length > 0) || isSaltQuestionItem(record)) {
+        setSheetItem(record);
+        return;
+      }
+      addItem({ ...record });
+      setIsCartOpen(true);
+    } finally {
+      setLoadingSheet(false);
+    }
+  };
+
+  const handleSheetConfirm = (selectedMods, extraCost, deluxeLabel, deluxeToppings, comboItems, allergyNote, coreLevel, saltNote) => {
     addItem({
-      id: special.menu_item_id,
-      name: special.menu_item_name,
-      price: special.menu_item_price,
-      image_url: special.menu_item_image
+      ...sheetItem,
+      name: withShakeFlavorLevel(sheetItem.name, coreLevel),
+      flavorLevel: coreLevel || undefined,
+      price: sheetItem.price + extraCost,
+      selectedModifiers: selectedMods,
+      deluxeLabel: deluxeLabel || undefined,
+      deluxeToppings: deluxeToppings || [],
+      allergyNote: allergyNote || undefined,
+      saltNote: saltNoteText(saltNote) || undefined,
     });
+    if (comboItems && comboItems.length > 0) comboItems.forEach(ci => addItem(ci));
+    setSheetItem(null);
     setIsCartOpen(true);
   };
 
   return (
+    <>
     <section className="pt-6 pb-16 px-4 sm:px-6 fall26-section" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-8">
@@ -89,9 +119,10 @@ export default function DailySpecialsSection() {
               <p className="font-heading text-3xl text-midnight-cherry mb-6">${special.menu_item_price?.toFixed(2)}</p>
               <button
                 onClick={handleAdd}
+                disabled={loadingSheet}
                 className="btn-cherry chrome-hover px-8 py-3.5 text-sm font-heading self-start">
                 
-                Add to Order
+                {loadingSheet ? 'Opening…' : 'Add to Order'}
               </button>
             </div>
           </div>
@@ -122,6 +153,16 @@ export default function DailySpecialsSection() {
           }
         </div>
       </div>
-    </section>);
+    </section>
+      {sheetItem && (
+        <ModifierModal
+          item={sheetItem}
+          autoCombo={false}
+          onClose={() => setSheetItem(null)}
+          onConfirm={handleSheetConfirm}
+        />
+      )}
+    </>
+  );
 
 }

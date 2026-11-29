@@ -7,6 +7,7 @@ import AdBannerStrip from './AdBannerStrip';
 import CartDessertUpsell from './CartDessertUpsell';
 import CartFallingLeaves from './CartFallingLeaves';
 import CartPriceNotice from '@/components/CartPriceNotice';
+import { missingRequiredChoice } from '@/lib/requiredDefaults';
 import { optimizedImageUrl } from '@/lib/utils';
 import { trackViewCart, foodItemToGa4 } from '@/lib/ga4Ecommerce';
 import useLiveStatus from '@/hooks/useLiveStatus';
@@ -202,6 +203,15 @@ export default function CartDrawer() {
                 <div className="flex-1 min-w-0">
                   <p className="font-heading text-sm text-obsidian-roast truncate">{item.name}</p>
                   <CartItemModifiers modifiers={item.selectedModifiers} allergyNote={item.allergyNote} saltNote={item.saltNote} />
+                  {missingRequiredChoice(item) && (
+                    <button
+                      type="button"
+                      onClick={() => startEdit(item)}
+                      className="mt-1 block text-left text-[12px] font-heading text-destructive underline"
+                    >
+                      Needs a choice: {missingRequiredChoice(item).group?.name}. Tap to pick.
+                    </button>
+                  )}
                   <p className="text-patina-mint font-semibold text-sm">${(item.price * item.quantity).toFixed(2)}</p>
 
                   <div className="flex items-center gap-2 mt-2">

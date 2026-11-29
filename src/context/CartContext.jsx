@@ -10,6 +10,7 @@ import { comboGroupStatus, dissolveLine } from '@/lib/comboIsle';
 import { toCents, fromCents, salesTaxCents } from '@/lib/tax';
 import { trackAddToCart, foodItemToGa4 } from '@/lib/ga4Ecommerce';
 import { fetchAuthoritativePrices } from '@/lib/cartReprice';
+import { fillRequiredDefaults } from '@/lib/requiredDefaults';
 
 const CartContext = createContext(null);
 
@@ -204,10 +205,10 @@ export function CartProvider({ children }) {
         // Only hydrate from the server when this browser doesn't already have a
         // cart in progress, so we never clobber an order the user is actively building.
         const localHasItems = (readSession('cartItems', []) || []).length > 0;
-        let hydratedItems = dropComboLines(readSession('cartItems', []));
+        let hydratedItems = dropComboLines(readSession('cartItems', [])).map(fillRequiredDefaults);
         let hydratedType = readSession('orderType', 'pickup');
         if (saved && Array.isArray(saved.cartItems) && saved.cartItems.length > 0 && !localHasItems) {
-          hydratedItems = dropComboLines(saved.cartItems);
+          hydratedItems = dropComboLines(saved.cartItems).map(fillRequiredDefaults);
           hydratedType = saved.orderType || 'pickup';
           setCartItems(hydratedItems);
           setOrderType(hydratedType);
@@ -321,7 +322,8 @@ export function CartProvider({ children }) {
     return mods || noteKey || flavorKey ? `${item.id}__${noteKey}${flavorKey}${mods ? '|' : ''}${mods}` : item.id;
   };
 
-  const addItem = useCallback((item) => {
+  const addItem = useCallback((incoming) => {
+    const item = fillRequiredDefaults(incoming);
     trackAddToCart(foodItemToGa4(item));
     setCartItems(prev => {
       const id = lineId(item);

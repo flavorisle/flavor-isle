@@ -34,7 +34,7 @@ export default async function (req: Request) {
 
     const lines = (priced as any)?.lineUnitPrices;
     if (Array.isArray(lines) && lines.length > 0) {
-      return Response.json({ ok: true, lines });
+      return Response.json({ ok: true, lines, totals: (priced as any)?.serverTotals || null });
     }
     // The cart cannot be priced at all: an unknown item, a choice that is no
     // longer on the menu, or a rule the catalog now sets. The sentence is the

@@ -108,6 +108,7 @@ export interface PricingResult {
   // successful check and on a subtotal/total mismatch, so a cart can be re-priced
   // from the same numbers the guard just verified.
   lineUnitPrices?: Array<{ index: number; unitPrice: number }>;
+  serverTotals?: { subtotal: number; happyHourDiscount: number; bundleDiscount: number; tax: number; deliveryFee: number; total: number };
 }
 
 // Recompute and validate an order's pricing. `clientTotal` is the amount the
@@ -378,6 +379,7 @@ export async function verifyOrderPricing(base44: any, opts: {
         ok: false,
         error: `Price verification failed: ${label} mismatch (server ${round2(serverVal)} vs client ${round2(clientVal)}). Please refresh the menu and try again.`,
         lineUnitPrices,
+        serverTotals: { subtotal: serverSubtotal, happyHourDiscount: serverHappyHour, bundleDiscount: serverBundleDiscount, tax: serverTax, deliveryFee: serverDeliveryFee, total: serverTotal },
       };
     }
   }
@@ -401,5 +403,6 @@ export async function verifyOrderPricing(base44: any, opts: {
     total: round2(clientTotal), // validated — charge what the customer saw
     warnings,
     lineUnitPrices,
+    serverTotals: { subtotal: serverSubtotal, happyHourDiscount: serverHappyHour, bundleDiscount: serverBundleDiscount, tax: serverTax, deliveryFee: serverDeliveryFee, total: serverTotal },
   };
 }

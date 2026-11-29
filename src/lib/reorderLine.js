@@ -2,6 +2,7 @@ import { applyModifierOverrides, getModifierOverrides } from '@/lib/modifierOver
 import { flattenModifierWithNested } from '@/components/NestedModifierLists';
 import { restorePanelSelection } from '@/lib/restorePanelSelection';
 import { withShakeFlavorLevel } from '@/components/ShakeFlavorControl';
+import { fillRequiredDefaults } from '@/lib/requiredDefaults';
 
 // Turns one past order line back into something orderable today.
 //
@@ -57,5 +58,5 @@ export function reorderCartItems(item, storedLine, menuSetting) {
     deluxeToppings: storedLine?.deluxeToppings || [],
     allergyNote: storedLine?.allergyNote || undefined,
   };
-  return Array.from({ length: quantity }, () => line);
+  return Array.from({ length: quantity }, () => fillRequiredDefaults(line));
 }
