@@ -271,11 +271,23 @@ export default function Checkout() {
   // server stays the only authority on what anything costs.
   const money = serverFix;
   const shownSubtotal = money ? money.subtotal : subtotal;
-  const shownDeliveryFee = money ? money.deliveryFee : deliveryFee;
+  // The guard prices the cart as pickup, so its own delivery fee is always zero:
+  // a delivery order keeps the fee its own quote returned.
+  const shownDeliveryFee = money && orderType !== 'delivery' ? money.deliveryFee : deliveryFee;
   const shownTax = money ? money.tax : tax;
   const shownHappyHour = money ? money.happyHourDiscount : happyHourDiscount;
   const shownBundle = money ? money.bundleDiscount : bundleDiscount;
-  const shownTotal = money ? money.total : totalWithTip;
+  // The guard's total is the food and the tax on it. The customer's tip and the
+  // discounts they hold go on top, capped exactly where the server caps them, so
+  // the payload total is the one the server will recompute.
+  const shownTotal = (() => {
+    if (!money) return totalWithTip;
+    const adjusted = Math.max(0, toCents(shownSubtotal) - toCents(shownHappyHour) - toCents(shownBundle));
+    const discount = Math.min(toCents(rewardDiscount), adjusted);
+    const promo = Math.min(toCents(promoDiscount), Math.max(0, adjusted - discount));
+    const shake = Math.min(freeShakeCents, Math.max(0, adjusted - discount - promo));
+    return fromCents(Math.max(0, toCents(money.total) + toCents(shownDeliveryFee) - discount - promo - shake) + toCents(tipAmount));
+  })();
 
   // Clear the adopted numbers whenever the order changes underneath them.
   useEffect(() => { setServerFix(null); }, [subtotal, tipAmount, cartItems, orderType, pickupMethod, appliedReward, appliedPromo]);
