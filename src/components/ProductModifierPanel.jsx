@@ -8,7 +8,7 @@ import { trackViewItem, foodItemToGa4 } from '@/lib/ga4Ecommerce';
 import { flattenModifierWithNested, nestedSelectionsExtra } from './NestedModifierLists';
 import { applyModifierOverrides } from '@/lib/modifierOverrides';
 import { seedValue, atMax, firstUnsatisfied } from '@/lib/modifierRules';
-import { isNoneOption } from '@/lib/noneOption';
+import { isNoneOption, isFoodItem, nonePreselect } from '@/lib/noneOption';
 import { getIceContext, iceLevelFor, iceOption, withIceSelection } from './classicDrinkIce';
 import { restorePanelSelection } from '@/lib/restorePanelSelection';
 
@@ -42,7 +42,7 @@ const ProductModifierPanel = forwardRef(function ProductModifierPanel(
   const initSelections = () => {
     if (!hasModifiers) return {};
     return groups.reduce((acc, group) => {
-      acc[group.name] = seedValue(group);
+      acc[group.name] = nonePreselect(group, seedValue(group), isFoodItem(item));
       return acc;
     }, {});
   };

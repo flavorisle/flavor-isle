@@ -1,4 +1,5 @@
 import { groupRule, seedValue } from './modifierRules';
+import { isFoodItem, nonePreselect } from './noneOption';
 
 // Square's presets, filled into a cart line that is missing a required choice
 // (issue #370). Square stays the only place a rule or a default is set; this
@@ -53,7 +54,7 @@ export function fillRequiredDefaults(line) {
     if (min <= 0) continue;
     let count = (group.modifiers || []).filter((option) => ids.has(option.id)).length;
     if (count >= min) continue;
-    const seed = seedValue(group);
+    const seed = nonePreselect(group, seedValue(group), isFoodItem(line));
     const picks = (Array.isArray(seed) ? seed : seed ? [seed] : []).filter(isPickable);
     for (const option of picks) {
       if (count >= min) break;

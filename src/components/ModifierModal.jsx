@@ -18,7 +18,7 @@ import FlavorAmountLegend from './FlavorAmountLegend';
 import ShakeFlavorControl from './ShakeFlavorControl';
 import { applyModifierOverrides } from '@/lib/modifierOverrides';
 import { seedValue, ruleBadge, atMax, firstUnsatisfied } from '@/lib/modifierRules';
-import { isNoneOption } from '@/lib/noneOption';
+import { isNoneOption, isFoodItem, nonePreselect } from '@/lib/noneOption';
 import ClassicDrinkIceSize from './ClassicDrinkIceSize';
 import { getIceContext, iceLevelFor, iceOption, withIceSelection, ICE_LIST_ID } from './classicDrinkIce';
 import { isSaltQuestionItem, saltNoteText } from '@/lib/sideSalt';
@@ -59,7 +59,7 @@ export default function ModifierModal({ item, onClose, onConfirm, autoCombo, opt
   const initSelections = () => {
     if (!hasModifiers) return {};
     const base = groups.reduce((acc, group) => {
-      acc[group.name] = seedValue(group);
+      acc[group.name] = nonePreselect(group, seedValue(group), isFoodItem(item));
       return acc;
     }, {});
     if (presetOptionIds.size > 0) {
