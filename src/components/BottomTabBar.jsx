@@ -46,6 +46,7 @@ export default function BottomTabBar() {
 
   return (
     <nav
+      data-no-pull-refresh
       className="md:hidden fixed bottom-0 inset-x-0 z-50 glass-tab"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Primary"

@@ -17,7 +17,11 @@ export default function usePullToRefresh(onRefresh, { threshold = 70, max = 110 
 
   useEffect(() => {
     const onTouchStart = (e) => {
-      if (window.scrollY > 0 || refreshingRef.current) {
+      // A touch that begins on the sticky header or the bottom tab bar belongs to
+      // that chrome, not to the page: pulling there must never refresh.
+      const target = e.target;
+      const onChrome = target && typeof target.closest === 'function' && target.closest('[data-no-pull-refresh]');
+      if (onChrome || window.scrollY > 0 || refreshingRef.current) {
         startY.current = null;
         pulling.current = false;
         return;

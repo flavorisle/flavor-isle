@@ -19,7 +19,6 @@ import SmashieDock from './components/SmashieDock';
 import SmashieHunt from './components/findSmashie/SmashieHunt';
 import FindSmashieBanner from './components/findSmashie/FindSmashieBanner';
 import HalloweenTheme from '@/components/halloween/HalloweenTheme';
-import { isHalloweenSeason } from '@/lib/halloweenSeason';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -351,7 +350,6 @@ function App() {
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
-      forcedTheme={isHalloweenSeason() ? 'dark' : undefined}
     >
       <AppShell />
     </ThemeProvider>

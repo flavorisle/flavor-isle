@@ -9,6 +9,7 @@ import { SHAKE_CATEGORIES } from '@/lib/findSmashie';
 import { base44 } from '@/api/base44Client';
 
 import SchedulePicker from '@/components/checkout/SchedulePicker';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import SavedAddressField from '@/components/checkout/SavedAddressField';
 import CheckoutTrustBadges from '@/components/checkout/CheckoutTrustBadges';
 import CheckoutLoyaltyBox from '@/components/checkout/CheckoutLoyaltyBox';
@@ -768,18 +769,25 @@ export default function Checkout() {
                     <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
                       How did you find us? <span className="normal-case tracking-normal font-normal">(optional)</span>
                     </label>
-                    <select value={form.heardAboutUs} onChange={e => updateForm('heardAboutUs', e.target.value)}
-                      className="w-full px-3 py-2.5 bg-muted border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-midnight-cherry/30 focus:border-midnight-cherry">
-                      <option value="">Prefer not to say</option>
-                      <option value="Google search">Google search</option>
-                      <option value="Drove by / saw the building">Drove by / saw the building</option>
-                      <option value="Facebook">Facebook</option>
-                      <option value="Instagram">Instagram</option>
-                      <option value="Friend or family told me">Friend or family told me</option>
-                      <option value="I-65 / just traveling through">I-65 / just traveling through</option>
-                      <option value="Mammoth Cave or another local attraction">Mammoth Cave or another local attraction</option>
-                      <option value="Somewhere else">Somewhere else</option>
-                    </select>
+                    <Select
+                      value={form.heardAboutUs || 'prefer_not_to_say'}
+                      onValueChange={(v) => updateForm('heardAboutUs', v === 'prefer_not_to_say' ? '' : v)}
+                    >
+                      <SelectTrigger className="w-full h-auto px-3 py-2.5 bg-muted border border-border rounded-xl text-sm text-obsidian-roast focus:outline-none focus:ring-2 focus:ring-midnight-cherry/30 focus:border-midnight-cherry [&>span]:line-clamp-1">
+                        <SelectValue placeholder="Prefer not to say" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                        <SelectItem value="Google search">Google search</SelectItem>
+                        <SelectItem value="Drove by / saw the building">Drove by / saw the building</SelectItem>
+                        <SelectItem value="Facebook">Facebook</SelectItem>
+                        <SelectItem value="Instagram">Instagram</SelectItem>
+                        <SelectItem value="Friend or family told me">Friend or family told me</SelectItem>
+                        <SelectItem value="I-65 / just traveling through">I-65 / just traveling through</SelectItem>
+                        <SelectItem value="Mammoth Cave or another local attraction">Mammoth Cave or another local attraction</SelectItem>
+                        <SelectItem value="Somewhere else">Somewhere else</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

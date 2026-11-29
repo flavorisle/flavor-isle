@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
+import PullRefreshIndicator from '@/components/PullRefreshIndicator';
 import { Link } from 'react-router-dom';
 import { Camera, ArrowRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
@@ -23,18 +25,28 @@ export default function Gallery() {
   const [loadingPhotos, setLoadingPhotos] = useState(true);
   const [photoError, setPhotoError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    readAllRecords((options) => base44.entities.MenuItem.list(options)).then((items) => {
-      if (!active) return;
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+
+  const loadPhotos = async () => {
+    try {
+      const items = await readAllRecords((options) => base44.entities.MenuItem.list(options));
+      if (!mounted.current) return;
       setSquarePhotos(SQUARE_PHOTO_NAMES.map((name) => {
         const item = items.find((row) => row.name?.trim().toLowerCase() === name.toLowerCase() && row.image_url && !row.is_hidden && row.is_available !== false);
         return item && { url: item.image_url_opt || item.image_url, alt: name, caption: name, category: 'Food' };
       }).filter(Boolean));
-    }).catch(() => { if (active) setPhotoError(true); })
-      .finally(() => { if (active) setLoadingPhotos(false); });
-    return () => { active = false; };
-  }, []);
+      setPhotoError(false);
+    } catch {
+      if (mounted.current) setPhotoError(true);
+    } finally {
+      if (mounted.current) setLoadingPhotos(false);
+    }
+  };
+
+  useEffect(() => { loadPhotos(); }, []);
+
+  const { pull, refreshing } = usePullToRefresh(loadPhotos);
 
   const photos = useMemo(() => {
     const seen = new Set();
@@ -47,6 +59,7 @@ export default function Gallery() {
 
   return (
     <div className="min-h-screen bg-vanilla-malt">
+      <PullRefreshIndicator pull={pull} refreshing={refreshing} />
       <Seo
         title="Gallery — Flavor Isle Photos | Smiths Grove, KY"
         description="Photos of Flavor Isle's hand-patted burgers, thick milkshakes, and burgers and shakes restaurant in Smiths Grove, KY. See what's cooking off I-65 Exit 38."

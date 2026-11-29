@@ -531,7 +531,7 @@ function LoggedInAccount({ user, logout }) {
                 onClick={() => { setDeleteStep(1); setDeleteOpen(true); }}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-heading hover:bg-red-700 transition-colors tap-44"
               >
-                <Trash2 size={16} /> Delete Account
+                <Trash2 size={16} /> Delete my account
               </button>
             </div>
 

@@ -2,8 +2,9 @@
    Halloween 2026 seasonal theme — colors and spooky touches only, no layout.
    Every rule is gated on html.halloween, which HalloweenTheme adds only while
    the season is on (through Oct 31), so the regular theme returns by itself.
-   The site is also switched to its dark mode for the season (App.jsx); these
-   rules re-tint that dark mode in pumpkin orange, witch purple and bone white.
+   The seasonal palette below is scoped entirely to this class, so the app itself
+   always follows the device's light/dark preference; while the season is on these
+   rules paint their own pumpkin orange, witch purple and bone white surfaces.
    High-contrast mode always wins over the seasonal palette.
 
    Palette:

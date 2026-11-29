@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
+import PullRefreshIndicator from '@/components/PullRefreshIndicator';
 import {
   ShoppingBag, RefreshCw, Phone, Globe, Store, ChefHat, XCircle,
   MapPin, Clock, Search, ChevronDown, ChevronUp, Receipt, Shirt, Printer, Mail, MessageSquare, RotateCcw, Banknote
@@ -293,6 +295,8 @@ export default function AdminOrders() {
     }
   };
 
+  const { pull, refreshing } = usePullToRefresh(load);
+
   useEffect(() => {
     load();
     const unsub = base44.entities.Order.subscribe(() => load());
@@ -345,6 +349,7 @@ export default function AdminOrders() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
+      <PullRefreshIndicator pull={pull} refreshing={refreshing} />
       <Navbar />
       <AdminNav />
 

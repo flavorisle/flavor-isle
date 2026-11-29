@@ -34,7 +34,7 @@ export default function Navbar() {
   return (
     <>
       {/* Sticky header: site notice + live status bar + main nav stay pinned together */}
-      <div className="sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <div data-no-pull-refresh className="sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <SiteNoticeBanner />
         <nav className={`relative transition-all duration-300 fall26-nav-accent ${scrolled ? 'bg-white shadow-float py-3' : 'bg-vanilla-malt py-4'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
