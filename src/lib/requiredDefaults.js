@@ -75,3 +75,51 @@ export function fillRequiredDefaults(line) {
   const price = Math.round(((Number(line.price) || 0) + extra) * 100) / 100;
   return { ...line, selectedModifiers: [...selected, ...added], price };
 }
+
+// The menu item a bare line came from. Favorites, Order Again and carts saved
+// before the modifiers existed carry no group data at all, so nothing on the
+// line can be checked — and an unchecked line used to walk straight into the
+// bag and die at the pay button with "Choose 1 more for ...". The line is
+// matched to its live menu item and given that item's groups; a line that
+// already carries its groups is returned untouched.
+export function resolveLineGroups(line, menuItems) {
+  if (!line) return line;
+  if (Array.isArray(line.modifiers) && line.modifiers.length > 0) return line;
+  const items = Array.isArray(menuItems) ? menuItems.filter(Boolean) : [];
+  if (items.length === 0) return line;
+
+  // A hidden row is a retired Square record. It may still be what a favorite or
+  // an old order points at, but nothing may be built from it, so it never wins
+  // a match when a live row with the same name exists.
+  const liveish = items.filter((m) => m.is_hidden !== true);
+  const nameOf = (m) => String(m.name || '').trim().toLowerCase();
+  const liveTwin = (m) => liveish.find((x) => nameOf(x) === nameOf(m)) || null;
+
+  const wanted = [line.productId, line.menu_item_id, line.id, line.square_item_id, line.catalog_object_id]
+    .filter(Boolean)
+    .map(String);
+  let found = null;
+  for (const id of wanted) {
+    const hit = items.find((m) => String(m.id) === id)
+      || items.find((m) => String(m.square_item_id || '') === id);
+    if (!hit) continue;
+    found = hit.is_hidden === true ? liveTwin(hit) : hit;
+    if (found) break;
+  }
+  if (!found && line.name) {
+    const name = nameOf(line);
+    const matches = items.filter((m) => nameOf(m) === name);
+    // A retired record can keep the same name as the live item, so the
+    // orderable row always wins.
+    found = matches.find((m) => m.is_hidden !== true) || null;
+  }
+  if (!found) return line;
+
+  return {
+    ...line,
+    modifiers: found.modifiers || [],
+    menuItemId: found.id,
+    productId: found.id,
+    catalog_object_id: found.square_item_id || '',
+  };
+}

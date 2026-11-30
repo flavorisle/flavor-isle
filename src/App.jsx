@@ -11,6 +11,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import VisitorPageTracker from './components/VisitorPageTracker';
 import { CartProvider } from '@/context/CartContext';
+import RequiredChoiceSheet from '@/components/RequiredChoiceSheet';
 import { ThemeProvider } from 'next-themes';
 import BottomTabBar from './components/BottomTabBar';
 import ConsentBanner from './components/ConsentBanner';
@@ -336,6 +337,9 @@ function AppShell() {
               <Suspense fallback={null}><MerchCartDrawer /></Suspense>
             </Router>
             <Toaster />
+            {/* #381 — an item that still owes a required choice opens its own
+                sheet here instead of entering the bag. */}
+            <RequiredChoiceSheet />
           </MerchCartProvider>
         </CartProvider>
       </QueryClientProvider>

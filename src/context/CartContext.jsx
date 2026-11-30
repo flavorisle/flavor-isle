@@ -10,7 +10,8 @@ import { comboGroupStatus, dissolveLine } from '@/lib/comboIsle';
 import { toCents, fromCents, salesTaxCents } from '@/lib/tax';
 import { trackAddToCart, foodItemToGa4 } from '@/lib/ga4Ecommerce';
 import { fetchAuthoritativePrices } from '@/lib/cartReprice';
-import { fillRequiredDefaults } from '@/lib/requiredDefaults';
+import { fillRequiredDefaults, missingRequiredChoice, resolveLineGroups } from '@/lib/requiredDefaults';
+import { getMenuItems } from '@/lib/menuCache';
 
 const CartContext = createContext(null);
 
@@ -204,11 +205,25 @@ export function CartProvider({ children }) {
         const saved = p?.cart;
         // Only hydrate from the server when this browser doesn't already have a
         // cart in progress, so we never clobber an order the user is actively building.
-        const localHasItems = (readSession('cartItems', []) || []).length > 0;
-        let hydratedItems = dropComboLines(readSession('cartItems', [])).map(fillRequiredDefaults);
+        const localLines = readSession('cartItems', []) || [];
+        const localHasItems = localLines.length > 0;
+        // A cart saved before the modifiers existed carries lines with no group
+        // data. Each one is matched to its live item and given Square's presets,
+        // so the bag shows real choices instead of refusing at the pay button.
+        // The menu is only read when a stored line actually lacks its groups,
+        // so a normal page load costs nothing extra.
+        const bareLine = (l) => !(Array.isArray(l?.modifiers) && l.modifiers.length > 0);
+        const storedLines = [...localLines, ...(Array.isArray(saved?.cartItems) ? saved.cartItems : [])];
+        const menuItems = storedLines.some(bareLine) ? await getMenuItems().catch(() => []) : [];
+        const hydrate = (items) => dropComboLines(items)
+          .map((l) => fillRequiredDefaults(resolveLineGroups(l, menuItems)));
+        if (menuItems.length > 0) {
+          setCartItems((prev) => prev.map((l) => fillRequiredDefaults(resolveLineGroups(l, menuItems))));
+        }
+        let hydratedItems = hydrate(localLines);
         let hydratedType = readSession('orderType', 'pickup');
         if (saved && Array.isArray(saved.cartItems) && saved.cartItems.length > 0 && !localHasItems) {
-          hydratedItems = dropComboLines(saved.cartItems).map(fillRequiredDefaults);
+          hydratedItems = hydrate(saved.cartItems);
           hydratedType = saved.orderType || 'pickup';
           setCartItems(hydratedItems);
           setOrderType(hydratedType);
@@ -322,8 +337,16 @@ export function CartProvider({ children }) {
     return mods || noteKey || flavorKey ? `${item.id}__${noteKey}${flavorKey}${mods ? '|' : ''}${mods}` : item.id;
   };
 
-  const addItem = useCallback((incoming) => {
-    const item = fillRequiredDefaults(incoming);
+  // ── Nothing enters the bag without its required choices (Wesley, Nov 29 2026) ──
+  // Every add on the site passes through here. A line that still owes a required
+  // pick is never committed: the item's own sheet opens over the current page and
+  // the line is added from there. A line that arrives with no group data at all
+  // (Favorites, Order Again, a cart saved before the modifiers existed) is
+  // matched to its live menu item first, because nothing on such a line can be
+  // checked — that is what used to reach the pay button and get refused.
+  const [needsChoice, setNeedsChoice] = useState(null);
+
+  const commitItem = useCallback((item) => {
     trackAddToCart(foodItemToGa4(item));
     setCartItems(prev => {
       const id = lineId(item);
@@ -340,6 +363,54 @@ export function CartProvider({ children }) {
       return [...prev, { ...item, id, quantity: qty }];
     });
   }, []);
+
+  const blockForChoice = useCallback((line, missing, extra = {}) => {
+    setNeedsChoice({
+      line,
+      item: line,
+      groupName: missing?.group?.name || '',
+      missing: missing?.missing || 1,
+      ...extra,
+    });
+  }, []);
+
+  const addItem = useCallback((incoming) => {
+    const line = incoming || {};
+    // The normal path: the sheet or the product page already attached the
+    // groups, so the check is instant and an add never waits on a fetch.
+    if (Array.isArray(line.modifiers) && line.modifiers.length > 0) {
+      const prepared = fillRequiredDefaults(line);
+      const missing = missingRequiredChoice(prepared);
+      if (missing) { blockForChoice(prepared, missing); return false; }
+      commitItem(prepared);
+      return true;
+    }
+    // No group data on the line: it is checked against the live menu before it
+    // can enter the bag. Square's own presets are filled in, exactly as the
+    // register would ring it.
+    getMenuItems()
+      .then((menuItems) => {
+        const resolved = resolveLineGroups(line, menuItems);
+        // No live menu item to check it against (a retired id, a renamed item):
+        // it stays out rather than walking into a refusal at the pay button.
+        if (!resolved?.menuItemId) { blockForChoice({ ...line }, null, { unavailable: true }); return; }
+        const prepared = fillRequiredDefaults(resolved);
+        const missing = missingRequiredChoice(prepared);
+        if (missing) { blockForChoice(prepared, missing); return; }
+        commitItem(prepared);
+      })
+      .catch(() => blockForChoice({ ...line }, null, { unavailable: true }));
+    return true;
+  }, [blockForChoice, commitItem]);
+
+  // The sheet's own confirm: the line it hands back carries every pick, so it
+  // goes straight in.
+  const confirmNeedsChoice = useCallback((built) => {
+    setNeedsChoice(null);
+    if (built) addItem(built);
+  }, [addItem]);
+
+  const cancelNeedsChoice = useCallback(() => setNeedsChoice(null), []);
 
   // A box that lost an item is no longer a box (Wesley, Nov 15 2026, 8:03 AM):
   // whatever is left of it goes back to being ordinary singles at their full
@@ -487,6 +558,7 @@ export function CartProvider({ children }) {
       appliedReward, setAppliedReward,
       refreshPrices, priceNotice, clearPriceNotice,
       deliveryQuote, setDeliveryQuote,
+      needsChoice, confirmNeedsChoice, cancelNeedsChoice,
     }}>
       {children}
     </CartContext.Provider>
