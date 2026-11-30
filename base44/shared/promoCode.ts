@@ -64,6 +64,7 @@ export interface PromoResult {
   code?: string;
   promo?: any;
   percent_off?: number;
+  amount_off?: number;
   discount?: number;
 }
 
@@ -111,13 +112,20 @@ export async function validatePromoCode(
     }
   }
 
+  // Two shapes of code (issue #380): a flat dollar amount and a percentage.
+  // A flat amount wins when it is set and is never allowed to take the order
+  // below zero, so a $10 code on a $6 cart takes $6. Both are computed here
+  // from the record; the browser still only ever sends the code.
+  const flat = Math.max(0, Number(promo.amount_off) || 0);
   const percent = Math.max(0, Math.min(100, Number(promo.percent_off) || 0));
-  const discount = round2(Math.min(base, (base * percent) / 100));
+  const discount = flat > 0
+    ? round2(Math.min(base, flat))
+    : round2(Math.min(base, (base * percent) / 100));
   if (discount <= 0) {
     return { ok: false, error: 'That promo code does not take anything off this order.' };
   }
 
-  return { ok: true, code: normalized, promo, percent_off: percent, discount };
+  return { ok: true, code: normalized, promo, percent_off: percent, amount_off: flat, discount };
 }
 
 // ── Win-back code window (issue #325) ──

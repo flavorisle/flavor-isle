@@ -14,6 +14,11 @@
       "type": "number",
       "description": "Percentage taken off the order subtotal (10 = 10% off). The dollar amount is always computed on the server from this percentage, never sent by the browser."
     },
+    "amount_off": {
+      "type": "number",
+      "default": 0,
+      "description": "Flat dollar amount taken off the order subtotal (10 = $10 off), capped at the subtotal so an order can never go below zero. When set it wins over percent_off, which then stays 0. The amount is always computed on the server from this record, never sent by the browser."
+    },
     "min_subtotal": {
       "type": "number",
       "default": 0,

@@ -59,7 +59,9 @@ export default function WinbackCodes() {
             <div className="min-w-0">
               <p className="font-heading text-sm text-obsidian-roast">{promo.code}</p>
               <p className="text-xs text-muted-foreground">
-                {promo.percent_off}% off · ${Number(promo.min_subtotal || 0).toFixed(2)} minimum
+                {Number(promo.amount_off) > 0
+                  ? `$${Number(promo.amount_off).toFixed(2)} off`
+                  : `${promo.percent_off}% off`} · ${Number(promo.min_subtotal || 0).toFixed(2)} minimum
                 {promo.expires_at
                   ? ` · expires ${new Date(promo.expires_at).toLocaleDateString()}`
                   : ' · no expiry'}

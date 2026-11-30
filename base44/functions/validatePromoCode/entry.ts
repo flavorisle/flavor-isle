@@ -26,6 +26,7 @@ export default async function (req: Request): Promise<Response> {
       ok: true,
       code: result.code,
       percent_off: result.percent_off,
+      amount_off: result.amount_off,
       discount: result.discount,
     });
   } catch (error) {
