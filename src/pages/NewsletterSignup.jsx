@@ -13,7 +13,7 @@ import NewsletterIssue from '@/components/newsletter/NewsletterIssue';
 // same double opt-in flow as the footer "Get Updates from the Isle" signup:
 // creates a pending subscriber and sends a confirmation email. Nothing is active
 // until confirmed.
-export default function EmailNewsletterSignup() {
+export default function NewsletterSignup() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('idle'); // idle | submitting | done | active | error
   const [error, setError] = useState('');
@@ -41,6 +41,7 @@ export default function EmailNewsletterSignup() {
   return (
     <div className="min-h-screen bg-vanilla-malt">
       <Seo
+        path="/newsletter"
         title="Flavor Isle Newsletter | Smiths Grove, KY"
         description="Join the Flavor Isle newsletter for updates on new menu items, seasonal shakes, and special events. Sign up with your email."
       />
