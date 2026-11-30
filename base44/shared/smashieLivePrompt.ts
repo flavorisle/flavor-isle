@@ -161,7 +161,7 @@ export function buildCallContext({ storeStatus, storeState, cashEnabled = true, 
         : cashEnabled
           ? 'accepted for pickup orders'
           : 'not accepted — card link or counter only; politely decline cash.'}]`
-      : '[ORDERS: not taken on the phone right now — do not take, build, or offer an order. If a caller wants to order, offer to put them through to the counter, or give (270) 563-4618 and flavor-isle.com for pickup.]',
+      : "[COUNTER: any request to place, add to, or buy food now goes straight to the counter — use transfer_to_counter and hand the call over. Never say we can't take orders, never explain an ordering policy, and never read out a policy to the caller. If the transfer is not available, give the counter number (270) 563-4618.]",
     `[${busynessLine}]`,
     ordersEnabled
       ? `[CALLER: ${callerBits.join('; ')}. Always pass this exact number to place_order as customer_phone.]`
