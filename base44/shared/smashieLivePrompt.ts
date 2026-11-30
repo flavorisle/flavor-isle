@@ -139,7 +139,7 @@ export const SMASHIE_LIVE_TOOLS = [
 // greeting and every answer reflect the live store state and this caller.
 // `storeState` is the unified store state (delivery switch/range/fees, the site
 // notice, today's early close) so the phone hears exactly what the website says.
-export function buildCallContext({ storeStatus, storeState, cashEnabled = true, cashOnly = false, busyness, callerPhone, customer, blockedContact }) {
+export function buildCallContext({ storeStatus, storeState, cashEnabled = true, cashOnly = false, ordersEnabled = true, busyness, callerPhone, customer, blockedContact }) {
   const statusLine = storeStatus?.open
     ? `STORE STATUS: OPEN${storeStatus?.message ? ` — ${storeStatus.message}` : ''}`
     : `STORE STATUS: CLOSED${storeStatus?.message ? ` — ${storeStatus.message}` : ''}`;
@@ -155,13 +155,17 @@ export function buildCallContext({ storeStatus, storeState, cashEnabled = true, 
     `[${statusLine}]`,
     `[${deliveryLine(storeState)}]`,
     noticeLine(storeState),
-    `[CASH: ${cashOnly
-      ? 'accepted for pickup orders — CASH ONLY right now; no card payment links, no delivery, no dine-in orders. Politely decline card, delivery, and dine-in ordering and point to the counter at (270) 563-4618.'
-      : cashEnabled
-        ? 'accepted for pickup orders'
-        : 'not accepted — card link or counter only; politely decline cash.'}]`,
+    ordersEnabled
+      ? `[CASH: ${cashOnly
+        ? 'accepted for pickup orders — CASH ONLY right now; no card payment links, no delivery, no dine-in orders. Politely decline card, delivery, and dine-in ordering and point to the counter at (270) 563-4618.'
+        : cashEnabled
+          ? 'accepted for pickup orders'
+          : 'not accepted — card link or counter only; politely decline cash.'}]`
+      : '[ORDERS: not taken on the phone right now — do not take, build, or offer an order. If a caller wants to order, offer to put them through to the counter, or give (270) 563-4618 and flavor-isle.com for pickup.]',
     `[${busynessLine}]`,
-    `[CALLER: ${callerBits.join('; ')}. Always pass this exact number to place_order as customer_phone.]`,
+    ordersEnabled
+      ? `[CALLER: ${callerBits.join('; ')}. Always pass this exact number to place_order as customer_phone.]`
+      : `[CALLER: ${callerBits.join('; ')}.]`,
     '[CHANNEL: inbound phone call — the caller hears every word, so never read out punctuation, tokens, or internal notes.]',
     blockedContact ? blockedCallerInstruction({ channel: 'voice', reason: blockedContact.reason }) : null,
   ].filter(Boolean).join('\n');
