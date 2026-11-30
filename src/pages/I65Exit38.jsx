@@ -57,7 +57,7 @@ export default function I65Exit38() {
   const FAQS = [
     {
       q: 'Where can I get a burger near Bowling Green, KY?',
-      a: `Flavor Isle is a family-owned burger stand 15 minutes north of Bowling Green at 103 N Main St, Smiths Grove, KY 42171 — take I-65 North to Exit 38 and we are 0.7 miles off the ramp. Every burger is fresh, never frozen, hand-patted and cooked to order, with hand-cut fries, thick hand-spun milkshakes and daily specials alongside.${priceText ? ` Prices today: ${priceText}.` : ''} Order ahead at flavor-isle.com or call (270) 563-4618; pickup orders are usually ready in about ${pickupQuoteText}. Hours: ${hoursText}, and the kitchen closes 30 minutes before close.`,
+      a: `Flavor Isle is a family-owned burger stand 15 minutes north of Bowling Green at 103 N Main St, Smiths Grove, KY 42171 — take I-65 North to Exit 38 and we are 0.7 miles off the ramp. Every burger is fresh, never frozen, hand-patted and cooked to order, with hand-cut fries, thick hand-spun milkshakes and daily specials alongside.${priceText ? ` Prices today: ${priceText}.` : ''} Order ahead at flavor-isle.com or call (270) 563-4618; pickup orders are usually ready in about ${pickupQuoteText}. Hours: ${hoursText}.`,
     },
     {
       q: 'How far is Flavor Isle from Bowling Green?',

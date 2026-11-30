@@ -130,7 +130,6 @@ export default function CorvetteCarClubs() {
               </div>
             ))}
           </div>
-          <p className="text-center text-xs text-white/70 mt-6">Kitchen closes 30 minutes before close. Order ahead to skip the wait.</p>
         </div>
       </section>
 

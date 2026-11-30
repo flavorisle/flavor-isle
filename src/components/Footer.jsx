@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Clock, Instagram, Facebook } from 'lucide-react';
+import { MapPin, Phone, Instagram, Facebook } from 'lucide-react';
 import useBusinessHours from '@/hooks/useBusinessHours';
 import { hoursGroups } from '@/lib/businessHours';
 import FooterSmsOptIn from '@/components/FooterSmsOptIn';
@@ -137,10 +137,6 @@ export default function Footer() {
               <Phone size={17} className="flex-shrink-0 text-smashie-yellow" />
               <span>(270) 563-4618</span>
             </a>
-            <p className="flex items-start gap-2 py-2 text-white/75">
-              <Clock size={17} className="mt-1 flex-shrink-0 text-smashie-yellow" />
-              <span>Kitchen closes 30 min before closing</span>
-            </p>
           </div>
         </div>
       </div>

@@ -56,7 +56,6 @@ export default function LocationHours() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground mt-4">Kitchen closes 30 minutes before close. Order ahead to skip the wait.</p>
         </div>
       </div>
     </section>

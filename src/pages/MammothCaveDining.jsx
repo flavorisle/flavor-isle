@@ -52,7 +52,7 @@ export default function MammothCaveDining() {
   const FAQS = [
     {
       q: 'Where can I find a diner near Mammoth Cave?',
-      a: `Flavor Isle is a family-owned burger and fries restaurant 15 minutes from Mammoth Cave National Park: take I-65 North to Exit 38 (Smiths Grove) and we are 0.7 miles off the ramp at 103 N Main St, Smiths Grove, KY 42171. We serve fresh, never-frozen hand-patted burgers, chicken, crinkle fries, onion rings, hand-spun milkshakes and daily specials, for dine-in or pickup. Hours: ${hoursSummary(businessHours)}, and the kitchen closes 30 minutes before close. Order ahead at flavor-isle.com or call (270) 563-4618 — pickup orders are usually ready in about ${pickupQuoteText}.${priceText ? ` Prices today: ${priceText}.` : ''} Parking is free at the door, with room for trucks, RVs and trailers.`,
+      a: `Flavor Isle is a family-owned burger and fries restaurant 15 minutes from Mammoth Cave National Park: take I-65 North to Exit 38 (Smiths Grove) and we are 0.7 miles off the ramp at 103 N Main St, Smiths Grove, KY 42171. We serve fresh, never-frozen hand-patted burgers, chicken, crinkle fries, onion rings, hand-spun milkshakes and daily specials, for dine-in or pickup. Hours: ${hoursSummary(businessHours)}. Order ahead at flavor-isle.com or call (270) 563-4618 — pickup orders are usually ready in about ${pickupQuoteText}.${priceText ? ` Prices today: ${priceText}.` : ''} Parking is free at the door, with room for trucks, RVs and trailers.`,
     },
     {
       q: 'How far is the diner from Mammoth Cave?',
@@ -60,7 +60,7 @@ export default function MammothCaveDining() {
     },
     {
       q: 'Can we eat there on the way to or from the caves?',
-      a: `Yes — it is a straight shot up I-65 from the park, built for a quick stop. Order at flavor-isle.com before you leave, choose pickup, and it is usually ready in about ${pickupQuoteText}; the dining room is open too. We are open ${hoursSummary(businessHours)}, and the kitchen closes 30 minutes before close.`,
+      a: `Yes — it is a straight shot up I-65 from the park, built for a quick stop. Order at flavor-isle.com before you leave, choose pickup, and it is usually ready in about ${pickupQuoteText}; the dining room is open too. We are open ${hoursSummary(businessHours)}.`,
     },
     {
       q: 'How far is Flavor Isle from the Mammoth Cave visitor center?',
@@ -76,7 +76,7 @@ export default function MammothCaveDining() {
     },
     {
       q: 'What is open near Mammoth Cave after a late cave tour?',
-      a: 'Our kitchen closes 30 minutes before our 7:00 PM close, so plan to order by 6:30 PM. Order ahead at flavor-isle.com before you leave the park and pickup is usually ready in a few minutes, or eat in the dining room.',
+      a: 'Order ahead at flavor-isle.com before you leave the park and pickup is usually ready in a few minutes, or eat in the dining room.',
     },
   ];
 
@@ -222,7 +222,6 @@ export default function MammothCaveDining() {
               </div>
             ))}
           </div>
-          <p className="text-center text-xs text-white/70 mt-6">Kitchen closes 30 minutes before close. Order ahead to skip the wait.</p>
         </div>
       </section>
 
