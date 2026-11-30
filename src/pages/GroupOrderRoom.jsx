@@ -94,10 +94,13 @@ export default function GroupOrderRoom() {
       });
   }, [code, applyView]);
 
-  // Keep everyone's items current while the group is open.
+  // Keep everyone's items current while the group is open. The group's records
+  // are admin-only, so a participant cannot subscribe to them directly and this
+  // reads through the group's own server call instead — every 30 seconds, and
+  // only while the group is still open.
   useEffect(() => {
     if (!view || view.group.status !== 'open') return undefined;
-    const timer = setInterval(load, 20000);
+    const timer = setInterval(load, 30000);
     return () => clearInterval(timer);
   }, [view?.group?.status, load]);
 
