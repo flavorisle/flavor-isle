@@ -108,6 +108,10 @@
           "ms": {
             "type": "number"
           },
+          "hop": {
+            "type": "number",
+            "description": "Which worker's turn on the call wrote this entry (issue #86, 2.2). The sideband_attached entry's hop is what a successor's stand-down guard and the re-attach routine read to tell one worker's attach from another's. Entries written before this field existed carry none."
+          },
           "detail": {
             "type": "string"
           }
