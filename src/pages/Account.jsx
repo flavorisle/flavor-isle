@@ -172,6 +172,7 @@ function LoggedInAccount({ user, logout }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteStep, setDeleteStep] = useState(1);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const { addItem, setOrderType, setIsCartOpen } = useCart();
   const { deliveryEnabled } = useLiveStatus();
 
@@ -288,6 +289,7 @@ function LoggedInAccount({ user, logout }) {
 
   const handleDeleteAccount = async () => {
     setDeleting(true);
+    setDeleteError('');
     try {
       await base44.functions.invoke('deleteMyAccount', {});
       // Clear local state, then log out (which redirects server-side).
@@ -295,6 +297,13 @@ function LoggedInAccount({ user, logout }) {
     } catch (err) {
       console.error('Account deletion failed:', err);
       setDeleting(false);
+      // Nothing was deleted. Say so where the customer can see it instead of
+      // leaving the page silent.
+      setDeleteError(
+        err?.response?.status === 401
+          ? 'Your sign-in has expired, so nothing was deleted. Sign in again and tap Delete my account once more.'
+          : 'We could not delete your account just now. Nothing was changed. Please try again.'
+      );
     }
   };
 
@@ -528,11 +537,14 @@ function LoggedInAccount({ user, logout }) {
                 Permanently erase your Flavor Isle account, profile, favorites, rewards, and order history. This cannot be undone.
               </p>
               <button
-                onClick={() => { setDeleteStep(1); setDeleteOpen(true); }}
+                onClick={() => { setDeleteStep(1); setDeleteError(''); setDeleteOpen(true); }}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-heading hover:bg-red-700 transition-colors tap-44"
               >
                 <Trash2 size={16} /> Delete my account
               </button>
+              {deleteError && (
+                <p className="text-sm text-red-700 mt-3 leading-relaxed" role="alert">{deleteError}</p>
+              )}
             </div>
 
             {/* Personal Information */}
