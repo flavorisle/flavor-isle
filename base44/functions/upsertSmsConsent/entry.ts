@@ -9,7 +9,11 @@ import { normalizePhone } from '../../shared/blockedContacts.ts';
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.json();
+    // A request that carries no body makes this read throw ("Unexpected end of
+    // JSON input"), which would land in the general handler as a raw technical
+    // error. Fall back to an empty body so such a request gets the plain
+    // "phone is required" answer below instead.
+    const body = await req.json().catch(() => ({}));
     const {
       phone, name, email,
       transactionalConsent, marketingConsent,
