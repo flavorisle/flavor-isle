@@ -49,8 +49,8 @@ export default function Contact() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
       <Seo
-        title="Contact & Directions — Flavor Isle, Smiths Grove KY"
-        description="Find Flavor Isle at 103 N Main St, Smiths Grove, KY 42171 — 0.7 miles off I-65 Exit 38. Call (270) 563-4618, get directions, or send us a message."
+        title="Flavor Isle — Directions, Hours & Phone | Smiths Grove, KY"
+        description="Find Flavor Isle at 103 N Main St, Smiths Grove, KY 42171, 0.7 miles off I-65 Exit 38. Call (270) 563-4618, get directions or send a message."
       />
       <Navbar />
       <CartDrawer />

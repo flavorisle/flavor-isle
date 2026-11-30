@@ -60,8 +60,8 @@ export default function Order() {
     <div className="min-h-screen bg-vanilla-malt flex flex-col">
       <Seo
         path="/order"
-        title="Order Online — Burgers, Shakes & Sides | Flavor Isle"
-        description="Order Flavor Isle online in seconds: hand-patted burgers, real-fruit milkshakes and hot sides. Pickup, curbside, delivery or dine-in in Smiths Grove, KY."
+        title="Flavor Isle Online Ordering — Pickup, Curbside & Delivery"
+        description="Order Flavor Isle online in about a minute: hand-patted burgers, real-fruit milkshakes and hot sides. Pickup, curbside, delivery or dine-in in Smiths Grove."
       />
       <div className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-16">
         {/* Issue #340 — what the grill is doing right now, and the Happy Hour clock */}

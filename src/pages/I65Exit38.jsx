@@ -82,8 +82,8 @@ export default function I65Exit38() {
   return (
     <div className="min-h-screen bg-vanilla-malt">
       <Seo
-        title="Burgers Near Bowling Green, KY — Flavor Isle at I-65 Exit 38"
-        description="Burgers near Bowling Green, KY: Flavor Isle is 15 minutes north at I-65 Exit 38 in Smiths Grove — fresh, never-frozen hand-patted burgers, hand-cut fries and thick shakes. Hours, directions, parking and online pickup."
+        title="Flavor Isle at I-65 Exit 38 — Burgers, Hours & Directions"
+        description="Fresh, never-frozen burgers 15 minutes north of Bowling Green at I-65 Exit 38 in Smiths Grove. Hours, directions, parking and online pickup."
         ogTitle="Visit Flavor Isle — Exit 38, Smiths Grove KY"
         ogDescription="Location, hours, parking and what to expect at Flavor Isle — plus every shop, winery and attraction around Smiths Grove."
         ogImage="https://base44.app/api/apps/6a95fe085a23d5fd44d8cc53/files/mp/public/6a95fe085a23d5fd44d8cc53/b3c1594ee_card-i65.png"

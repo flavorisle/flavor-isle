@@ -47,8 +47,8 @@ export default function DownloadApp() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
       <Seo
-        title="Get the Flavor Isle App — Order Ahead, Earn Rewards | Smiths Grove, KY"
-        description="Download the Flavor Isle app for iOS or Android. Order ahead, earn Star Rewards, get order-ready alerts, and chat with Smashie AI — all in one place."
+        title="Flavor Isle App — Order Ahead & Earn Star Rewards"
+        description="Download the free Flavor Isle app for iOS and Android: order ahead, earn Star Rewards, get order-ready alerts and chat with Smashie."
       />
       <Navbar />
       <CartDrawer />

@@ -129,10 +129,10 @@ export default function Home() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
       <Seo
         path="/"
-        title="Flavor Isle | Diner Near I-65 Exit 38 — Burgers & Shakes, Smiths Grove KY"
-        description="Looking for food near me off I-65? Flavor Isle has hand-patted burgers and thick shakes in Smiths Grove, KY since 1964. Order online for pickup or dine-in."
-        ogTitle="Flavor Isle | Diner Near I-65 Exit 38 — Burgers & Shakes, Smiths Grove KY"
-        ogDescription="Looking for food near me off I-65? Flavor Isle has hand-patted burgers and thick shakes in Smiths Grove, KY since 1964. Order online for pickup or dine-in."
+        title="Flavor Isle | Burgers & Shakes Near I-65 Exit 38, Smiths Grove"
+        description="Food near me, solved: hand-patted burgers, real-fruit shakes and hot sides at I-65 Exit 38 in Smiths Grove, KY since 1964. Order online for pickup."
+        ogTitle="Flavor Isle | Burgers & Shakes Near I-65 Exit 38, Smiths Grove"
+        ogDescription="Food near me, solved: hand-patted burgers, real-fruit shakes and hot sides at I-65 Exit 38 in Smiths Grove, KY since 1964. Order online for pickup."
         ogImage="https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/1503a227d_IMG_0428.jpg"
         ogImageAlt="Flavor Isle burgers & shakes storefront in Smiths Grove, KY"
       />
