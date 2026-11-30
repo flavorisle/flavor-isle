@@ -7,7 +7,7 @@
 - Name: Flavor Isle
 - Address: 103 N Main St, Smiths Grove, KY 42171
 - Highway: 0.7 miles from I-65 Exit 38, about 15 minutes north of Bowling Green
-- Hours: Monday-Saturday 10:30 AM - 7:00 PM; Sunday 11:00 AM - 7:00 PM; kitchen closes 30 minutes before close (store local time, Central)
+- Hours: Monday-Saturday 10:30 AM - 7:00 PM; Sunday 11:00 AM - 7:00 PM (store local time, Central)
 - Diner phone: (270) 563-4618
 - Phone ordering and texting (Smashie, the AI ordering line): (270) 563-7230
 - Order online: https://flavor-isle.com/menu
