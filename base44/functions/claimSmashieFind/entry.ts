@@ -62,7 +62,10 @@ function isMine(winner, user) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    // A request with no usable session makes the platform's own identity lookup
+    // throw instead of returning nobody, so treat that as "not signed in" here
+    // and answer with the plain refusal below rather than a server error.
+    const user = await base44.auth.me().catch(() => null);
     if (!user) return Response.json({ error: 'Must be signed in to play' }, { status: 401 });
 
     const { prize_choice } = await req.json().catch(() => ({}));
