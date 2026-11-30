@@ -89,8 +89,11 @@ export default function usePushNotifications() {
         const sub = await reg.pushManager.getSubscription();
         if (sub) await sub.unsubscribe();
       }
-      await base44.functions.invoke('unsubscribePush', {});
+      // The device has already stopped receiving alerts here, so the card reads
+      // off even when the server-side record cleanup can't run (for example with
+      // no signed-in session).
       setSubscribed(false);
+      await base44.functions.invoke('unsubscribePush', {}).catch(() => {});
     } finally {
       setLoading(false);
     }
