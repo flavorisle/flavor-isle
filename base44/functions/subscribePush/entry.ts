@@ -9,7 +9,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const { endpoint, keys, email, order_number, platform } = await req.json();
+    // A request that carries no body makes this read throw ("Unexpected end of
+    // JSON input"), which would land in the general handler as a raw technical
+    // error. Fall back to an empty body so such a request gets the plain
+    // "Missing endpoint or keys" answer below instead.
+    const { endpoint, keys, email, order_number, platform } = await req.json().catch(() => ({}));
     if (!endpoint || !keys) return Response.json({ error: 'Missing endpoint or keys' }, { status: 400 });
 
     let user = null;
