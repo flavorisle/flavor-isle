@@ -70,7 +70,11 @@ async function announceArrivalToKitchen(order, cleanZone, vehicle, cleanNotes) {
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.json();
+    // A request that carries no body makes this read throw ("Unexpected end of
+    // JSON input"), which would land in the general handler as a raw technical
+    // error. Fall back to an empty body so such a request gets the plain
+    // "Missing order_number" answer below instead.
+    const body = await req.json().catch(() => ({}));
     const { order_number, zone, car_color, car_make, car_model, notes } = body;
 
     if (!order_number) {
