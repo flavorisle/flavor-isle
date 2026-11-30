@@ -7,7 +7,10 @@ import { mapSquareFulfillmentStatus, advanceOrderStatus } from '../../shared/ord
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const { order_number } = await req.json();
+    // A request that carries no body makes this read throw, which would land in
+    // the general handler as "Lookup failed". Fall back to an empty body so such
+    // a request gets the plain "order_number is required" answer below instead.
+    const { order_number } = await req.json().catch(() => ({}));
     const q = String(order_number || '').trim();
     if (!q) {
       return Response.json({ error: 'order_number is required' }, { status: 400 });
