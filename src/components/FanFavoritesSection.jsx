@@ -37,7 +37,9 @@ export default function FanFavoritesSection({ items, shakeRank }) {
   }, []);
 
   const favorites = items
-    .filter((i) => i.is_fan_favorite === true && !i.is_hidden && !isExcludedFromMarketing(i))
+    // A sold-out favorite is dropped rather than shown as "Sold Out", so the
+    // home page never reads to a crawler or an assistant as out of stock.
+    .filter((i) => i.is_fan_favorite === true && !i.is_hidden && i.is_available !== false && !isExcludedFromMarketing(i))
     .map((item) => ({ ...item, rank: item.fan_favorite_rank }))
     .concat(shakeRank ? [{ id: 'shake-isle', rank: shakeRank, shake: true }] : [])
     .sort((a, b) => a.rank - b.rank)

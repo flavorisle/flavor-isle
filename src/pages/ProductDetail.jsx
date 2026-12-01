@@ -68,7 +68,9 @@ export default function ProductDetail() {
     findMenuItem(slug)
       .then((data) => {
         if (cancelled) return;
-        if (!data || data.is_hidden) {
+        // A sold-out item has no page at all: an indexable "Sold Out" page is
+        // exactly what makes AI assistants say the store is out of stock.
+        if (!data || data.is_hidden || data.is_available === false) {
           setNotFound(true);
         } else {
           setItem(data);

@@ -342,7 +342,10 @@ export default function Menu() {
     } catch (e) {}
     try {
       const data = await getMenuItems();
-      const visible = (data || []).filter((i) => !i.is_hidden);
+      // A sold-out item is left off the menu entirely, not shown with a badge:
+      // it cannot be ordered, and a "Sold Out" row is what makes search engines
+      // and AI assistants report the store as out of stock.
+      const visible = (data || []).filter((i) => !i.is_hidden && i.is_available !== false);
       setItems(visible);
       trackViewItemList(visible.map(foodItemToGa4), { item_list_id: 'menu', item_list_name: 'Menu' });
     } catch (e) {}

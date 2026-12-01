@@ -30,7 +30,9 @@ export default function MenuCategories() {
       }
       try {
         const data = await getMenuItems();
-        setItems((data || []).filter((i) => !i.is_hidden));
+        // Sold-out items stay off this page too, so the category lists read by
+        // crawlers and AI never say an item is unavailable.
+        setItems((data || []).filter((i) => !i.is_hidden && i.is_available !== false));
       } catch (e) {
         // Falls through to the empty state.
       }
