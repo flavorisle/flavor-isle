@@ -230,7 +230,7 @@ export default function LiveStatusBar() {
   return (
     <div className="text-obsidian-roast">
       <CrewLine names={crew} />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
         <div className="min-w-0" aria-live="polite">
           {/* The dot and flame sit in the logo's own column and both text lines
               start flush under the wordmark, so the header reads as one block. */}

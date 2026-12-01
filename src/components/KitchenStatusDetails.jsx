@@ -27,7 +27,7 @@ export default function KitchenStatusDetails({ activeCount, wait, loading, cells
     return (
       <>
         <span className="flex justify-center">{flame}</span>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm text-muted-foreground">{detail}</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm leading-none text-muted-foreground">{detail}</p>
       </>
     );
   }
