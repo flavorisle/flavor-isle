@@ -2,8 +2,8 @@
 // desktop, 2 on tablet, ~1 on mobile, with arrow controls that advance one
 // viewport at a time. Scroll-snap keeps cards aligned as you drag or click.
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Star, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
-import { GOOGLE_REVIEW_URL } from '@/components/ReviewPlatformLinks';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ReviewCard from '@/components/reviews/ReviewCard';
 
 export default function ReviewsCarousel({ reviews }) {
   const trackRef = useRef(null);
@@ -48,7 +48,7 @@ export default function ReviewsCarousel({ reviews }) {
             key={i}
             className="snap-start flex-shrink-0 w-[85%] sm:w-[calc(50%-8px)] lg:w-[calc(25%-12px)]"
           >
-            <ReviewCard {...r} />
+            <ReviewCard {...r} name={r.customer_name} />
           </div>
         ))}
       </div>
@@ -71,68 +71,6 @@ export default function ReviewsCarousel({ reviews }) {
           <ChevronRight size={20} />
         </button>
       )}
-    </div>
-  );
-}
-
-// Curated external reviews (Yelp, Tripadvisor, Google, Facebook) carry no
-// rating field of their own, so each source gets its own branded mark: Google,
-// Facebook and Yelp show a 5-star row, Tripadvisor its 5 green bubbles. Reviews submitted
-// through our own form still render their actual star rating.
-function ReviewCard({ text, name, source, rating }) {
-  const src = (source || '').toLowerCase();
-  // Google, Facebook and Yelp reviews all read as a 5-out-of-5 star row;
-  // Tripadvisor keeps its own green bubble scale.
-  const isStars = src.includes('google') || src.includes('facebook') || src.includes('yelp');
-  const isTripadvisor = src.includes('tripadvisor');
-
-  return (
-    <div className="card-diner p-5 h-full">
-      <div className="flex items-center gap-2 mb-3">
-        {isStars ? (
-          <div className="flex" role="img" aria-label="Rated 5 out of 5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} size={14} className="text-amber-500 fill-amber-500" />
-            ))}
-          </div>
-        ) : isTripadvisor ? (
-          <div className="flex gap-0.5" role="img" aria-label="Rated 5 out of 5 on Tripadvisor">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <span
-                key={i}
-                className="w-3.5 h-3.5 rounded-full border-2 border-green-600 flex items-center justify-center"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
-              </span>
-            ))}
-          </div>
-        ) : rating > 0 ? (
-          <div className="flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                size={14}
-                className={i < rating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
-              />
-            ))}
-          </div>
-        ) : null}
-        {source && (
-          <span className="text-xs font-heading uppercase tracking-wider text-patina-mint">{source}</span>
-        )}
-      </div>
-      <p className="text-sm text-obsidian-roast leading-relaxed mb-3">&ldquo;{text}&rdquo;</p>
-      <p className="text-xs text-muted-foreground font-semibold">— {name}</p>
-      {/* Every listed review carries our Google review link, so a reader who
-          wants to see (or leave) a Google review can get there in one tap. */}
-      <a
-        href={GOOGLE_REVIEW_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-2 inline-flex items-center gap-1 text-xs font-heading uppercase tracking-wider text-patina-mint hover:text-midnight-cherry transition-colors"
-      >
-        Read on Google <ExternalLink size={11} />
-      </a>
     </div>
   );
 }

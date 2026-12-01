@@ -23,6 +23,7 @@ import { productPath } from '@/lib/productSlug';
 import { isDiscontinuedMenuItem, isExcludedFromMarketing } from '@/lib/menuMarketing';
 import { isSaltQuestionItem, saltNoteText } from '@/lib/sideSalt';
 import MenuShakeCard from '@/components/MenuShakeCard';
+import ReviewCard from '@/components/reviews/ReviewCard';
 import ShakeCustomizer from '@/components/ShakeCustomizer';
 import CravingsBox from '@/components/CravingsBox';
 import { useCart } from '@/context/CartContext';
@@ -461,14 +462,7 @@ export default function Menu() {
             { label: 'Tony Houchens', quote: 'Best cheeseburgers and milkshakes in Kentucky!!!! ❤️' },
             { label: 'Virginia Brown', quote: 'Best fries and cheeseburgers in Kentucky' },
           ].map((review) => (
-            <figure key={review.label} className="rounded-xl border border-border bg-white/80 p-4">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-yellow-400 text-sm leading-none tracking-widest" role="img" aria-label="5 out of 5 stars">★★★★★</span>
-                <span className="text-xs font-semibold text-obsidian-roast">{review.label}</span>
-              </div>
-              <blockquote className="mt-2 text-sm text-obsidian-roast leading-relaxed">{`“${review.quote}”`}</blockquote>
-              <figcaption className="mt-3 text-xs text-muted-foreground">Google review</figcaption>
-            </figure>
+            <ReviewCard key={review.label} name={review.label} text={review.quote} source="Google" />
           ))}
         </div>
       </section>

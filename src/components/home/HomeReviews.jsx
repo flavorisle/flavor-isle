@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Star } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import ReviewCard from '@/components/reviews/ReviewCard';
 import { EXTERNAL_REVIEWS } from '@/lib/externalReviews';
 
 // The home page's single review block: three verified outside reviews
@@ -31,20 +32,7 @@ export default function HomeReviews() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {FEATURED.map((review) => (
-            <figure key={review.name} className="card-diner p-6 flex flex-col gap-4">
-              <div className="flex gap-0.5" role="img" aria-label="5 out of 5 stars">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={15} className="text-smashie-yellow fill-smashie-yellow" aria-hidden="true" />
-                ))}
-              </div>
-              <blockquote className="text-[15px] leading-relaxed text-muted-foreground flex-1">
-                &ldquo;{review.text}&rdquo;
-              </blockquote>
-              <figcaption className="text-sm">
-                <span className="font-heading text-obsidian-roast">{review.name}</span>
-                <span className="text-muted-foreground"> · {review.source}</span>
-              </figcaption>
-            </figure>
+            <ReviewCard key={review.name} {...review} />
           ))}
         </div>
       </div>
