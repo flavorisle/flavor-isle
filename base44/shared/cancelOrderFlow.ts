@@ -149,6 +149,9 @@ export async function sendCancellationEmail(base44: any, order: any, { refunded 
 
 export async function notifyOrderCancelled(base44: any, order: any, { refunded }: { refunded: boolean }) {
   const email = await sendCancellationEmail(base44, order, { refunded });
+  // The text quotes the same amount as the email. It has to be built here too:
+  // this scope never sees the email helper's own copy.
+  const amountText = `$${Number(order.total || 0).toFixed(2)}`;
   let sms: string | null = null;
 
   if (order.customer_phone) {

@@ -53,6 +53,33 @@ test('records the cancellation email on the order when it goes out', async () =>
   assert.ok(updates[0].data.cancellation_email_sent_at, 'the sent stamp is written');
 });
 
+// Regression (production issue 6b0f0ca796e43da06ec2034f): an order WITH a phone
+// number used to throw "amountText is not defined" here, after the order was
+// already cancelled and the email sent. No consent record exists in this fake, so
+// the text is skipped without touching Twilio — the point is that the SMS body is
+// built and the call returns instead of throwing.
+const fakePhoneClient = () => ({
+  asServiceRole: {
+    integrations: { Core: { SendEmail: async () => ({ ok: true }) } },
+    entities: {
+      Order: { update: async () => ({}) },
+      SmashieSettings: { get: async () => ({}), list: async () => [] },
+      SMSSubscriber: { filter: async () => [] },
+      SmsDeliveryLog: { create: async () => ({ id: 'log1' }), update: async () => ({}), filter: async () => [] },
+    },
+  },
+});
+
+test('sends the cancellation notice for an order with a phone instead of throwing', async () => {
+  const result = await notifyOrderCancelled(
+    fakePhoneClient(),
+    orderWith({ id: 'o3', customer_email: 'b@example.com', customer_phone: '2705551234' }),
+    { refunded: true },
+  );
+  assert.equal(result.email, 'sent');
+  assert.match(String(result.sms), /^skipped/);
+});
+
 test('records nothing when the cancellation email is refused', async () => {
   const updates: any[] = [];
   const base44 = fakeClient({
