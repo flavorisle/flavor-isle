@@ -7,10 +7,14 @@ export default function KitchenStatusDetails({ activeCount, wait, loading, flush
   // one wait number that matches the order button.
   const waitLabel = wait || '';
 
+  // A quiet kitchen shows no order line at all: the header keeps just the
+  // busyness level instead of a "Kitchen is clear" row.
+  if (!loading && orders === 0) return null;
+
   const flame = <Flame size={14} className="flex-shrink-0 text-smashie-yellow" aria-hidden="true" />;
   const detail = loading ? <span>Checking the grill…</span> : (
     <>
-      <span>{orders === 0 ? 'Kitchen is clear' : `${orders} order${orders === 1 ? '' : 's'} in progress`}</span>
+      <span>{`${orders} order${orders === 1 ? '' : 's'} in progress`}</span>
       {waitLabel && (
         <>
           <span className={flush ? 'mx-2' : undefined} aria-hidden="true">·</span>
