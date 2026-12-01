@@ -228,16 +228,16 @@ export default function LiveStatusBar() {
     : baseCta;
 
   return (
-    <div className="py-2 text-obsidian-roast sm:pl-14">
+    <div className="text-obsidian-roast sm:pl-14">
       <CrewLine names={crew} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="min-w-0" aria-live="polite">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 animate-pulse ${dot}`} />
-            <p className="text-sm font-heading uppercase tracking-wide">{level.level}</p>
+            <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
             <Link
               to="/what-to-expect"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-body normal-case tracking-normal text-patina-mint hover:text-midnight-cherry transition-colors tap-44"
+              className="hidden sm:inline-flex items-center gap-1 py-0.5 text-xs font-body normal-case tracking-normal leading-none text-patina-mint hover:text-midnight-cherry transition-colors"
               title="What each level means & ordering tips"
             >
               What to expect?
@@ -248,7 +248,7 @@ export default function LiveStatusBar() {
         {orderingEnabled ? (
           <Link
             to="/menu"
-            className="tap-44 flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover"
+            className="flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 py-2 rounded-full text-xs sm:text-sm font-heading uppercase tracking-wide chrome-hover"
           >
             {cta} <ArrowRight size={13} />
           </Link>
