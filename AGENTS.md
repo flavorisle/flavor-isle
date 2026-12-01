@@ -32,3 +32,7 @@ npx skills add base44/skills
 - Prefer the existing Base44 CLI workflow over adding new npm scripts for Base44-specific tasks.
 - Reuse the existing SDK client and Vite plugin patterns before adding new Base44 integration paths.
 - Run the relevant checks from `package.json` before finishing code changes.
+
+## Deviation Log
+
+`docs/agent-deviations.md` is a running record of places where an agent did something other than what the owner asked. Read it before working in an area it names, and append an entry whenever you catch yourself having built against an instruction: plain words, no excuses, and move the entry to Closed only when the code actually matches. Never delete entries.
