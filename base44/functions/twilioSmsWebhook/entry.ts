@@ -11,6 +11,10 @@ import {
   SMS_CONSENT_VERSION,
 } from '../../shared/smsConsent.ts';
 
+// Twilio signs every inbound text with the account's CURRENT primary auth
+// token. If TWILIO_AUTH_TOKEN falls behind a rotation, every text is rejected
+// as unsigned (403) and the customer gets silence — that is exactly what
+// happened after the Nov 29 2026 rotation. Keep the secret in step with Twilio.
 Deno.serve(async (req) => {
   try {
     const twilioAuthToken = Deno.env.get('TWILIO_AUTH_TOKEN');
@@ -24,7 +28,10 @@ Deno.serve(async (req) => {
     // could text STOP on a real customer's behalf or opt a stranger into
     // marketing texts (a consent-fraud and harassment path).
     if (!await validTwilioSignature(req, params, 'twilioSmsWebhook')) {
-      console.warn('twilioSmsWebhook: rejected unsigned request');
+      // Almost always TWILIO_AUTH_TOKEN sitting behind a rotation in Twilio:
+      // Twilio signs with the account's current primary token, so a stale
+      // secret rejects every real text (and the customer gets silence).
+      console.warn('twilioSmsWebhook: rejected request, signature did not match — verify TWILIO_AUTH_TOKEN is Twilio\'s current primary auth token');
       return new Response('Invalid signature', { status: 403 });
     }
 
