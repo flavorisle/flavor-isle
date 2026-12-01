@@ -16,7 +16,7 @@ const MAPS_URL = 'https://maps.google.com/?q=103+N+Main+St+Smiths+Grove+KY+42171
 export default function DateNight() {
   const businessHours = useBusinessHours();
   return (
-    <div className="min-h-screen bg-vanilla-malt">
+    <div className="min-h-screen dn-room">
       <Seo
         title="Date Night Near Bowling Green KY — Milkshakes & Burgers Off I-65 | Flavor Isle"
         description="Date night 15 minutes north of Bowling Green at Flavor Isle in Smiths Grove. Build your own milkshake, split a basket of fries, two minutes off I-65 Exit 38."

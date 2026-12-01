@@ -142,7 +142,7 @@ export default function DateNightForTwoInvite() {
   };
 
   const shell = (children, sticky) => (
-    <div className="min-h-screen bg-vanilla-malt">
+    <div className="min-h-screen dn-room">
       <Seo
         title="Date Night for Two — your picks | Flavor Isle"
         description="Pick your burger, your side and your shake. One ticket for two people, paid once, pickup only at Flavor Isle in Smiths Grove."

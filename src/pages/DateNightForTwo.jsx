@@ -139,7 +139,7 @@ export default function DateNightForTwo() {
       : 'Your date opens the link, picks their food, then one of you pays once.';
 
   return (
-    <div className="min-h-screen bg-vanilla-malt">
+    <div className="min-h-screen dn-room">
       <Seo
         title="Date Night for Two — Flavor Isle"
         description="Two burgers, one basket of fries, two hand-spun shakes. Pick yours, send it to your date, and pay once at Flavor Isle in Smiths Grove."

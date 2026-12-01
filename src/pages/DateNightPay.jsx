@@ -123,7 +123,7 @@ export default function DateNightPay() {
   };
 
   const shell = (children) => (
-    <div className="min-h-screen bg-vanilla-malt">
+    <div className="min-h-screen dn-room">
       <Seo
         title="Date Night for Two — pay once | Flavor Isle"
         description="One ticket for two people, paid once on our secure payment page. Pickup only at Flavor Isle in Smiths Grove."

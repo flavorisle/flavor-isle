@@ -19,19 +19,24 @@
   --dn-red: #C1121F;
   --dn-mustard: #F2B705;
   --dn-teal: #7FE3D4;
+  --dn-room: #11151C;
+  --dn-panel: #161C26;
+  --dn-on-dark: #FBF3E4;
 
   position: relative;
-  background: var(--dn-cream);
-  border: 3px solid var(--dn-ink);
+  background: var(--dn-room);
+  border: 0;
   border-radius: 20px;
-  box-shadow: 10px 10px 0 var(--dn-ink);
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.6;
 }
 
 /* Beats .force-light's own color declaration, whatever order the sheets load. */
-.dn-frame.force-light { color: var(--dn-ink); }
+.dn-frame.force-light { color: var(--dn-on-dark); }
+
+/* The page behind the frame is the same dark room, so no tan margin shows. */
+.dn-room { background-color: #11151C; }
 
 @media (min-width: 768px) {
   .dn-frame { font-size: 16px; }
@@ -990,7 +995,7 @@
 }
 
 /* Headings are plain bold sans at the required size — no condensed face, no
-   glow, no outline — and body copy is ink, never faded. */
+   glow, no outline. */
 .dn-frame--page h1,
 .dn-frame--page h2,
 .dn-frame--page h3 {
@@ -998,9 +1003,83 @@
   font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--dn-ink);
+  color: var(--dn-on-dark);
 }
 
 .dn-frame--page .dn-page-hero h1 { color: var(--dn-cream); }
 
-.dn-frame--page .text-muted-foreground { color: #2A3444; }
+/* ── The dark room ───────────────────────────────────────────────────────────
+   No black border, no tan paper, no hard offset shadow. Cream survives only as
+   paper — cards, inputs, receipts, the sticky total and the review tiles stay
+   cream with dark ink, so every control keeps the contrast it was designed
+   with. Everything that sits directly on the frame flips to cream. */
+
+.dn-frame--page .dn2-card,
+.dn-frame--page .dn2-card h2 { color: var(--dn-ink); }
+
+.dn-frame--page .text-obsidian-roast { color: var(--dn-on-dark); }
+.dn-frame--page .text-muted-foreground { color: rgba(251, 243, 228, 0.75); }
+.dn-frame--page .text-patina-mint { color: var(--dn-on-dark); }
+.dn-frame--page .border-patina-mint { border-color: rgba(251, 243, 228, 0.55); }
+.dn-frame--page .text-midnight-cherry { color: #FF6B6B; }
+.dn-frame--page .border-midnight-cherry { border-color: #FF6B6B; }
+
+/* The one light band on /date-night becomes a lifted dark panel. */
+.dn-frame--page .bg-white { background-color: var(--dn-panel); }
+
+/* Type that sits directly on the frame. */
+.dn-h,
+.dn-slot-title,
+.dn2-h { color: var(--dn-on-dark); }
+
+.dn-sub,
+.dn2-note,
+.dn-hint { color: rgba(251, 243, 228, 0.78); }
+
+.dn-foot { color: rgba(251, 243, 228, 0.7); }
+
+.dn-field label { color: var(--dn-on-dark); }
+
+/* Section rules were dark dashes on paper; on the dark room they go cream. */
+.dn2-block,
+.dn-slot { border-top-color: rgba(251, 243, 228, 0.22); }
+
+/* Frame-level controls: a cream line, no paper fill. */
+.dn2-arrow,
+.dn-icon-btn,
+.dn-who-btn {
+  background: transparent;
+  border-color: var(--dn-on-dark);
+  color: var(--dn-on-dark);
+  box-shadow: none;
+}
+
+.dn2-arrow:hover,
+.dn-who-btn:hover {
+  background: var(--dn-mustard);
+  border-color: var(--dn-mustard);
+  color: var(--dn-ink);
+}
+
+.dn-who-btn.is-on {
+  background: var(--dn-on-dark);
+  border-color: var(--dn-on-dark);
+  color: var(--dn-room);
+}
+
+.dn-btn-ghost {
+  background: transparent;
+  border-color: var(--dn-on-dark);
+  color: var(--dn-on-dark);
+  box-shadow: none;
+}
+
+.dn-btn-ghost:hover { background: var(--dn-on-dark); color: var(--dn-ink); }
+
+/* The solid buttons lose the dark outline that used to be the frame's border. */
+.dn-btn { border-color: transparent; box-shadow: none; }
+.dn-btn:hover { transform: none; box-shadow: none; }
+
+/* Red labels on the dark room need more light than they did on paper. */
+.dn2-clear,
+.dn2-optional { color: #FF6B6B; }
