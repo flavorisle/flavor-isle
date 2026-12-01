@@ -255,10 +255,10 @@ export default function LiveStatusBar() {
             to="/menu"
             aria-label={cta}
             title={cta}
-            className="site-header-order relative hidden min-w-11 flex-shrink-0 items-center justify-center self-end gap-1 whitespace-nowrap rounded-full bg-midnight-cherry px-2 py-0.5 text-xs font-heading uppercase tracking-wide leading-none text-primary-foreground hover:opacity-90 md:inline-flex"
+            className="hidden flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-midnight-cherry px-4 py-2 text-sm font-heading uppercase tracking-wide text-white chrome-hover md:inline-flex"
           >
             {cta}
-            <ArrowRight size={10} aria-hidden="true" />
+            <ArrowRight size={13} aria-hidden="true" />
           </Link>
         ) : (
           <span className="ml-auto text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>

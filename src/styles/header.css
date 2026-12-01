@@ -12,8 +12,8 @@
   text-box-edge: cap alphabetic;
 }
 
-/* Keep the thin pill easy to tap without making the text stack taller. */
-.site-header-order::after {
+/* removed */
+.site-header-order-unused::after {
   content: '';
   position: absolute;
   inset-inline: 0;
