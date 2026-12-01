@@ -37,18 +37,18 @@ export default function Navbar() {
       <div data-no-pull-refresh className="sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <SiteNoticeBanner />
         <nav className={`relative transition-all duration-300 fall26-nav-accent ${scrolled ? 'bg-white shadow-float pt-3' : 'bg-vanilla-malt pt-4'}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 min-w-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-[3rem_minmax(0,1fr)_auto] items-start gap-x-2">
+          {/* The wordmark and live status inherit the same column edge. */}
+          <Link to="/" className="col-span-2 grid grid-cols-subgrid items-end gap-x-2 min-w-0">
             <img src={optimizedImageUrl('https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/acd2f8a2e_FlavorIsleLogosmaller.png', 200, 200, 'fit')} alt="Flavor Isle logo" width="200" height="200" className="w-12 h-12 object-contain flex-shrink-0 rounded-xl" />
             <div className="min-w-0 whitespace-nowrap">
               <div className="font-heading text-xl text-obsidian-roast leading-none">FLAVOR ISLE</div>
-              <div className="text-xs text-patina-mint font-body tracking-widest">Smiths Grove KY</div>
+              <div className="text-xs text-patina-mint font-body tracking-widest leading-none">Smiths Grove KY</div>
             </div>
           </Link>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="col-start-3 row-start-1 flex items-center gap-2 sm:gap-3">
             <button
                 onClick={toggleHighContrast}
                 aria-pressed={highContrast}
@@ -87,11 +87,7 @@ export default function Navbar() {
               <span className="hidden sm:inline">MENU</span>
             </button>
           </div>
-        </div>
 
-        {/* Live kitchen status sits inside the nav so it shares the header's
-            background and scroll state instead of reading as a detached band. */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <LiveStatusBar />
         </div>
 

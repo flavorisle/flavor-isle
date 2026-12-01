@@ -73,7 +73,7 @@ export default function LiveStatusBar() {
   // bar instead of the "Closed" / busyness messaging.
   if (location.pathname.startsWith('/merch')) {
     return (
-      <div className="py-2 bg-patina-mint text-white">
+      <div className="col-span-3 py-2 bg-patina-mint text-white">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <ShoppingBag size={16} className="flex-shrink-0" />
@@ -95,7 +95,7 @@ export default function LiveStatusBar() {
   // ── Shut to customers, but this viewer is an admin who may still order ──
   if (adminOverride) {
     return (
-      <div className="py-2 bg-patina-mint/10 text-obsidian-roast">
+      <div className="col-span-3 py-2 bg-patina-mint/10 text-obsidian-roast">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <Lock size={16} className="flex-shrink-0 mt-0.5" />
@@ -117,7 +117,7 @@ export default function LiveStatusBar() {
   // ── Closed (after hours or admin closure) ──
   if (isClosed) {
     return (
-      <div className="py-2 bg-gray-100 text-gray-700">
+      <div className="col-span-3 py-2 bg-gray-100 text-gray-700">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <Lock size={16} className="flex-shrink-0 mt-0.5" />
@@ -144,7 +144,7 @@ export default function LiveStatusBar() {
   // ── Closing soon (within 60 min of today's close) ──
   if (closingSoon) {
     return (
-      <div className="py-2 bg-smashie-yellow text-obsidian-roast">
+      <div className="col-span-3 py-2 bg-smashie-yellow text-obsidian-roast">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1" aria-live="polite">
             <CrewLine names={crew} />
@@ -176,7 +176,7 @@ export default function LiveStatusBar() {
   // There is no separate kitchen strip below the home hero.
   if (preOpen) {
     return (
-      <div className="py-2 bg-patina-mint/10 text-obsidian-roast">
+      <div className="col-span-3 py-2 bg-patina-mint/10 text-obsidian-roast">
         <div>
           <CrewLine names={crew} />
           <div className="flex items-center justify-between gap-3">
@@ -209,7 +209,7 @@ export default function LiveStatusBar() {
   // ── Loading ──
   if (loading || !level) {
     return (
-      <div className="py-2 text-muted-foreground">
+      <div className="col-span-3 py-2 text-muted-foreground">
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full bg-gray-300 animate-pulse" />
           <p className="text-sm font-heading uppercase tracking-wide">Checking kitchen status…</p>
@@ -228,27 +228,26 @@ export default function LiveStatusBar() {
     : baseCta;
 
   return (
-    <div className="text-obsidian-roast">
+    <div className="col-start-2 col-span-2 min-w-0 text-obsidian-roast">
       <CrewLine names={crew} />
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
         <div className="min-w-0" aria-live="polite">
-          {/* The dot and flame sit in the logo's own column and both text lines
-              start flush under the wordmark, so the header reads as one block. */}
-          <div className="grid grid-cols-[0.875rem_1fr] items-center gap-x-2 sm:grid-cols-[3.5rem_1fr]">
-            <span className="flex justify-center">
-              <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
-            </span>
-            <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Icons hang in the logo column without indenting either text line. */}
+          <div className="flex flex-col">
+            <div className="relative flex items-center gap-2.5 flex-wrap">
+              <span className="absolute right-full mr-2 top-0 flex h-3.5 w-12 items-center justify-center" aria-hidden="true">
+                <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
+              </span>
               <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
               <Link
                 to="/what-to-expect"
-                className="hidden sm:inline-flex items-center gap-1 py-0.5 text-xs font-body normal-case tracking-normal leading-none text-patina-mint hover:text-midnight-cherry transition-colors"
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-body normal-case tracking-normal leading-none text-patina-mint hover:text-midnight-cherry transition-colors"
                 title="What each level means & ordering tips"
               >
                 What to expect?
               </Link>
             </div>
-            <KitchenStatusDetails cells activeCount={activeCount} wait={wait} loading={loading} />
+            <KitchenStatusDetails flush activeCount={activeCount} wait={wait} loading={loading} />
           </div>
         </div>
         {orderingEnabled ? (
