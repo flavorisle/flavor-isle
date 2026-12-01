@@ -5,7 +5,11 @@ import { normalizePhone } from '../../shared/sendSmashieSms.ts';
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    // A signed-out or expired session makes the identity check THROW instead of
+    // returning nothing, and the catch-all below turned that into a 500 carrying
+    // the platform's internal wording. Catch it here so the panel gets the plain
+    // "sign in" answer it already knows how to show.
+    const user = await base44.auth.me().catch(() => null);
     if (!user?.email) return Response.json({ error: 'Sign in to manage your preferences.' }, { status: 401 });
     const { action = 'status' } = await req.json();
     if (!['status', 'emailOff', 'emailOn', 'smsOff', 'smsOn'].includes(action)) {
