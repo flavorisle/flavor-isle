@@ -237,8 +237,33 @@ export async function driveLiveHop({ base44, sessionId, apiKey, conversationId, 
 
       let output = result.output;
       if (result.transferTargetUri) {
+        // Issue #384: the attempt is logged before the REFER goes out and the
+        // outcome after it, both fire-and-forget so neither can delay or change
+        // what the caller hears.
+        try {
+          base44.asServiceRole.functions.invoke('transferAudit', {
+            caller: callerPhone,
+            target: result.transferTargetUri,
+            result: 'attempting',
+            status: null,
+            session_id: sessionId,
+          }).catch(() => {});
+        } catch (err) {
+          console.error('Transfer audit (attempting) could not be sent:', err.message);
+        }
         const refer = await referLiveSession(sessionId, apiKey, result.transferTargetUri);
         console.log(`Counter transfer refer: ${refer.ok ? 'accepted' : `failed (${refer.status})`}`);
+        try {
+          base44.asServiceRole.functions.invoke('transferAudit', {
+            caller: callerPhone,
+            target: result.transferTargetUri,
+            result: refer.ok ? 'accepted' : 'failed',
+            status: refer.status,
+            session_id: sessionId,
+          }).catch(() => {});
+        } catch (err) {
+          console.error('Transfer audit (outcome) could not be sent:', err.message);
+        }
         recordTool({ name: 'counter_transfer', ok: refer.ok, detail: refer.ok ? result.transferTargetUri : `refer failed (${refer.status})` });
         if (!refer.ok) {
           output = JSON.stringify({

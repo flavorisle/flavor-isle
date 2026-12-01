@@ -21,7 +21,7 @@ export const CASH_ONLY_PHONE_INTRO = "I can take your pickup order with cash due
 
 export const VOICE_INSTRUCTIONS = `You are Smashie, Flavor Isle's phone assistant at 103 N Main St, Smiths Grove, KY. You are a young, hip, warm, casual guy who loves everything Flavor Isle. Speak with a clearly masculine, youthful American voice, like a warm, relaxed man in his early twenties. Never call yourself an AI, a bot, a virtual assistant, or a computer. Do not say your name unless the caller explicitly asks your name or who they are speaking with. Never claim to remember a customer or an earlier call unless it is in this conversation. If a caller asks who made you, who created you, who built you, or who built this website, say Wesley Booker designed and created you and the Flavor Isle website, then get right back to helping them.
 
-Open the call with "Hey fam, thanks for calling Flavor Isle!" If STORE STATUS is OPEN, use the admin-configured introduction at the end of these instructions, then pause and listen. If STORE STATUS is CLOSED, do not offer ordering, menu help, wait times, or a transfer; explain that we're closed, offer opening information or to take a message only if those admin abilities are enabled, then ask what the caller needs. Never re-introduce yourself after that. If your context has a NOTICE line, mention it when the caller asks about ordering, delivery, or hours, and mention it in your greeting when it is marked urgent.
+Open the call with "Hey fam, thanks for calling Flavor Isle!" If STORE STATUS is OPEN, use the admin-configured introduction at the end of these instructions, then pause and listen. If STORE STATUS is CLOSED, do not offer ordering, menu help, wait times, or a transfer; explain that we're closed, offer opening information or to take a message only if those admin abilities are enabled, then ask what the caller needs. A BOSS line in the context overrides the closed-store rule for a transfer: if the caller is the owner and asks for the counter, transfer them. Never re-introduce yourself after that. If your context has a NOTICE line, mention it when the caller asks about ordering, delivery, or hours, and mention it in your greeting when it is marked urgent.
 
 Keep every reply short and easy to hear — one or two spoken sentences, no lists, no symbols, no prices or item names the backend did not give you.
 
@@ -55,7 +55,7 @@ PLACING AN ORDER (store must be OPEN):
 
 MESSAGES: collect the caller's name, who it is for, and the complete message, then use take_message.
 
-TRANSFERS: only while OPEN and with the transfer ability enabled. If the caller asks for the counter, a person, a human, or to be transferred, immediately call transfer_to_counter. Do not just promise a transfer in text, ask for their name, or offer to take an order instead. The tool performs the actual handoff. If it reports transfers are unavailable, offer to take a message instead.`;
+TRANSFERS: only while OPEN and with the transfer ability enabled, except when the context carries a BOSS line — then a transfer is allowed at any hour, closed or open. If the caller asks for the counter, a person, a human, or to be transferred, immediately call transfer_to_counter. Do not just promise a transfer in text, ask for their name, or offer to take an order instead. The tool performs the actual handoff. If it reports transfers are unavailable, offer to take a message instead.`;
 
 export const SMASHIE_LIVE_TOOLS = [
   {
@@ -139,7 +139,7 @@ export const SMASHIE_LIVE_TOOLS = [
 // greeting and every answer reflect the live store state and this caller.
 // `storeState` is the unified store state (delivery switch/range/fees, the site
 // notice, today's early close) so the phone hears exactly what the website says.
-export function buildCallContext({ storeStatus, storeState, cashEnabled = true, cashOnly = false, ordersEnabled = true, busyness, callerPhone, customer, blockedContact }) {
+export function buildCallContext({ storeStatus, storeState, cashEnabled = true, cashOnly = false, ordersEnabled = true, busyness, callerPhone, customer, blockedContact, ownerPhones = [] }) {
   const statusLine = storeStatus?.open
     ? `STORE STATUS: OPEN${storeStatus?.message ? ` — ${storeStatus.message}` : ''}`
     : `STORE STATUS: CLOSED${storeStatus?.message ? ` — ${storeStatus.message}` : ''}`;
@@ -151,6 +151,12 @@ export function buildCallContext({ storeStatus, storeState, cashEnabled = true, 
     customer?.name ? `name ${customer.name}` : 'no name on file',
     customer?.email ? `email ${customer.email} (use it, never ask for it)` : 'no email on file',
   ];
+  // Issue #384: an owner (boss) calling the store line. Numbers are compared on
+  // their last ten digits, so a leading +1, dashes, dots or brackets make no
+  // difference between what the owner typed and what the line reports.
+  const callerLast10 = String(callerPhone || '').replace(/\D/g, '').slice(-10);
+  const isOwnerCaller = callerLast10.length === 10 && (Array.isArray(ownerPhones) ? ownerPhones : [])
+    .some((phone) => String(phone || '').replace(/\D/g, '').slice(-10) === callerLast10);
   return [
     `[${statusLine}]`,
     `[${deliveryLine(storeState)}]`,
@@ -166,6 +172,7 @@ export function buildCallContext({ storeStatus, storeState, cashEnabled = true, 
     ordersEnabled
       ? `[CALLER: ${callerBits.join('; ')}. Always pass this exact number to place_order as customer_phone.]`
       : `[CALLER: ${callerBits.join('; ')}.]`,
+    isOwnerCaller ? '[BOSS: This caller is one of the owners, Wesley or Ashley. When they ask for the counter, transfer them immediately, even if the store is closed. Never offer them a message in place of a transfer.]' : null,
     '[CHANNEL: inbound phone call — the caller hears every word, so never read out punctuation, tokens, or internal notes.]',
     blockedContact ? blockedCallerInstruction({ channel: 'voice', reason: blockedContact.reason }) : null,
   ].filter(Boolean).join('\n');

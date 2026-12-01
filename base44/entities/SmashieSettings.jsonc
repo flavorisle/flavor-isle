@@ -132,6 +132,13 @@
       "default": "",
       "description": "Counter-transfer destination for the Live (SIP) phone pipeline \u2014 the Twilio SIP address Smashie hands a caller to on a counter transfer. A plain routing address (sip:counter@<subdomain>.sip.twilio.com), not a phone number. Editable from Admin \u2192 Communications so the address is visible to the crew; the SIP_TRANSFER_TARGET secret is used only as a fallback when this field is blank."
     },
+    "owner_phones": {
+      "type": "array",
+      "description": "Issue #384 boss numbers. Numbers that call the store line as an owner, stored as +1XXXXXXXXXX. When the caller matches one, the phone context carries a BOSS line and Smashie transfers them to the counter on request, even while the store is closed. Edited from Admin \u2192 Communications \u2192 Boss Numbers.",
+      "items": {
+        "type": "string"
+      }
+    },
     "personality_notes": {
       "type": "string",
       "default": "",

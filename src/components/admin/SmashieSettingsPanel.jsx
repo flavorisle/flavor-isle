@@ -10,11 +10,22 @@ import SmashieStoreMirror from './SmashieStoreMirror';
 // this panel never creates a second record.
 const SMASHIE_SETTINGS_ID = '6a7fd236b64dc1a4c8de4ae0';
 
+// Issue #384: boss numbers are stored as +1XXXXXXXXXX. Anything typed that is not
+// 10 or 11 digits is dropped rather than saved half-formed.
+const parseOwnerPhones = (text) =>
+  String(text || '')
+    .split(',')
+    .map((part) => part.replace(/\D/g, ''))
+    .filter((digits) => digits.length === 10 || digits.length === 11)
+    .map((digits) => `+1${digits.slice(-10)}`);
+
 // Edits the single SmashieSettings record. These values are read at runtime by
 // the Twilio webhooks (greeting + toggles) and the order-status sync (SMS
 // status-update toggle), so changes here take effect immediately.
 export default function SmashieSettingsPanel() {
   const [settings, setSettings] = useState(null);
+  // Issue #384: the boss numbers are edited as one comma separated line.
+  const [ownerPhonesText, setOwnerPhonesText] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
@@ -45,12 +56,14 @@ export default function SmashieSettingsPanel() {
           day14ShowcaseEmailEnabled: false,
           day45NudgeEmailEnabled: false,
           sip_transfer_target: "",
+          owner_phones: [],
           personality_notes: "",
           phone_intro: "",
           capabilities: {},
           knowledge_topics: INITIAL_TOPICS,
         });
       }
+      setOwnerPhonesText(((all && all.length > 0 ? all[0].owner_phones : null) || []).join(', '));
     } catch (e) { console.error(e); setError('Could not load Smashie’s settings.'); }
   };
 
@@ -84,6 +97,7 @@ export default function SmashieSettingsPanel() {
         personality_notes: settings.personality_notes,
         facebook_access_token: settings.facebook_access_token,
         sip_transfer_target: settings.sip_transfer_target,
+        owner_phones: parseOwnerPhones(ownerPhonesText),
         phone_intro: settings.phone_intro || '',
         capabilities: settings.capabilities || {},
         knowledge_topics: settings.knowledge_topics || [],
@@ -204,6 +218,24 @@ export default function SmashieSettingsPanel() {
           value={settings.sip_transfer_target || ''}
           onChange={e => update('sip_transfer_target', e.target.value)}
           placeholder="sip:counter@flavorisle-counter.sip.twilio.com"
+          spellCheck={false}
+          autoComplete="off"
+          className="w-full px-4 py-3 bg-white rounded-xl text-sm font-mono border border-border focus:outline-none focus:ring-2 focus:ring-midnight-cherry/30"
+        />
+      </div>
+
+      {/* Issue #384: owner numbers — Smashie transfers these callers to the
+          counter on request, even after close. */}
+      <div className="card-diner p-5">
+        <h3 className="font-heading text-obsidian-roast mb-2">Boss Numbers</h3>
+        <p className="text-xs text-muted-foreground mb-3">
+          Numbers that call the store line as an owner. Smashie transfers these callers to the counter on request, even after close.
+        </p>
+        <input
+          type="text"
+          value={ownerPhonesText}
+          onChange={e => { setOwnerPhonesText(e.target.value); setSaved(false); setError(''); }}
+          placeholder="2703208259, 2703929380"
           spellCheck={false}
           autoComplete="off"
           className="w-full px-4 py-3 bg-white rounded-xl text-sm font-mono border border-border focus:outline-none focus:ring-2 focus:ring-midnight-cherry/30"

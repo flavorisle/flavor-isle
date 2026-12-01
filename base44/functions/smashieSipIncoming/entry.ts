@@ -170,7 +170,7 @@ export default async function (req) {
       console.log(`Counter pass-through caller ${callerPhone}${counterTarget ? '' : ' — no counter routing address configured'}`);
     }
 
-    const context = buildCallContext({ storeStatus, storeState, cashEnabled: phoneCashEnabled(settings), cashOnly: phoneCashOrdersOnly(settings), ordersEnabled: abilityEnabled(settings, 'orders'), busyness, callerPhone, customer, blockedContact: block });
+    const context = buildCallContext({ storeStatus, storeState, cashEnabled: phoneCashEnabled(settings), cashOnly: phoneCashOrdersOnly(settings), ordersEnabled: abilityEnabled(settings, 'orders'), busyness, callerPhone, customer, blockedContact: block, ownerPhones: settings.owner_phones || [] });
 
     const enabledTools = SMASHIE_LIVE_TOOLS.filter((tool) => {
       const ability = TOOL_ABILITIES[tool.name];
