@@ -8,6 +8,10 @@ import { Star, ExternalLink } from 'lucide-react';
 import { reviewSource } from '@/lib/reviewSources';
 
 export default function ReviewCard({ text, name, source, rating, url, date, className = '' }) {
+  // A review is only ever the words the guest actually wrote. One with no
+  // wording is not shown at all — no stand-in, no summary of what they ate.
+  if (!String(text || '').trim()) return null;
+
   const platform = reviewSource(source);
   const label = platform ? platform.label : 'Flavor Isle';
   const href = url || (platform ? platform.url : '');
@@ -52,11 +56,9 @@ export default function ReviewCard({ text, name, source, rating, url, date, clas
         ))}
       </div>
 
-      {text && (
-        <blockquote className="text-[15px] leading-relaxed text-muted-foreground flex-1">
-          {`“${text}”`}
-        </blockquote>
-      )}
+      <blockquote className="text-[15px] leading-relaxed text-muted-foreground flex-1">
+        {`“${text}”`}
+      </blockquote>
 
       <p className="mt-3 font-heading text-sm text-obsidian-roast">
         — {name}{date ? ` · ${date}` : ''}

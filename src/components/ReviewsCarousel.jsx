@@ -1,11 +1,16 @@
 // Horizontal carousel for the Reviews "Wall of Love". Shows 4 cards on
 // desktop, 2 on tablet, ~1 on mobile, with arrow controls that advance one
 // viewport at a time. Scroll-snap keeps cards aligned as you drag or click.
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ReviewCard from '@/components/reviews/ReviewCard';
 
-export default function ReviewsCarousel({ reviews }) {
+export default function ReviewsCarousel({ reviews: allReviews }) {
+  // Only reviews that carry the guest's own words are shown.
+  const reviews = useMemo(
+    () => (allReviews || []).filter((review) => String(review.text || '').trim()),
+    [allReviews],
+  );
   const trackRef = useRef(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
