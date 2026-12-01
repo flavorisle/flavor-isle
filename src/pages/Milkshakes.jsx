@@ -103,10 +103,10 @@ export default function Milkshakes() {
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
       <Seo
-        title="Flavor Isle Milkshakes — Real-Fruit Shakes & Ice Cream"
-        description="16 thick, hand-spun milkshakes made with real fruit, plus malts and soft serve. See every flavor, then order online — 0.7 miles off I-65 Exit 38."
-        ogTitle="Real-Fruit Milkshakes — Flavor Isle | Smiths Grove, KY"
-        ogDescription="Thick, hand-spun milkshakes with real fruit — 16 flavors from chocolate and peanut butter to real-fruit strawberry and cherry. Order online or swing by Exit 38."
+        title="Milkshake Delivery & Hand-Spun Shakes | Flavor Isle, Smiths Grove KY"
+        description={`Milkshake delivery near I-65 Exit 38 and Bowling Green: ${totalFlavors} hand-spun flavors, real-fruit shakes, malts and premium Bliss builds, delivered by our own crew within 5 miles. Order at flavor-isle.com.`}
+        ogTitle="Milkshake Delivery & Hand-Spun Shakes — Flavor Isle"
+        ogDescription={`Thick, hand-spun milkshakes with real fruit — ${totalFlavors} flavors from chocolate and peanut butter to real-fruit strawberry and cherry. Delivered locally or ready at the walk-up window.`}
         ogImage="https://base44.app/api/apps/6a95fe085a23d5fd44d8cc53/files/mp/public/6a95fe085a23d5fd44d8cc53/e26ad9c1c_card-milkshakes.png"
         ogImageAlt="Flavor Isle milkshake share card with real-fruit shake"
       />

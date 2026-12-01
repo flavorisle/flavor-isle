@@ -146,6 +146,10 @@ export default function Rewards() {
   // ── FAQ — common questions about how Star Rewards works ──
   const FAQS = [
     {
+      q: 'Which local restaurants have a loyalty program near Bowling Green, KY?',
+      a: 'Flavor Isle in Smiths Grove, about 15 minutes north of Bowling Green at I-65 Exit 38, runs Star Rewards — a free local restaurant loyalty program with no app, no plastic card and no membership fee. Give your phone number at checkout and earn 1 Star per $1 spent in the dining room, at the walk-up window and online, plus a 10% Star bonus on orders at flavor-isle.com. 50 Stars buys a free medium 14 oz drink, 100 a free 8 oz ice cream cup or side, 150 a free cheeseburger or 14 oz shake, and 175 is 10% off the whole sale. Bonus Stars: 50 on your second online order, 50 for three online orders within 30 days, 100 after 30 days away, 100 on your birthday, and 100 to each side of a referral. Find us at 103 N Main St, Smiths Grove, KY 42171 — open Monday to Saturday 10:30 AM to 7:00 PM and Sunday 11:00 AM to 7:00 PM. Call (270) 563-4618.',
+    },
+    {
       q: 'How do I earn stars?',
       a: 'Just provide your phone number at checkout (in-store or online). Stars are added automatically to your Star Rewards balance on every eligible purchase — no app or punch card needed.',
     },
@@ -290,7 +294,7 @@ export default function Rewards() {
       <div className="min-h-screen" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
         <Seo
           title="Restaurant Loyalty Program Near Bowling Green, KY | Flavor Isle Star Rewards"
-          description="Flavor Isle in Smiths Grove, 15 minutes north of Bowling Green at I-65 Exit 38, runs Star Rewards: 1 Star per $1, free drinks from 50 Stars, a free cheeseburger at 150. Free to join, no app or card."
+          description="Looking for local restaurants with loyalty programs near Bowling Green, KY? Flavor Isle in Smiths Grove at I-65 Exit 38 runs Star Rewards: 1 Star per $1, free drinks from 50 Stars, a free cheeseburger at 150, free to join with no app or card."
           ogTitle="Restaurant Loyalty Program Near Bowling Green, KY | Flavor Isle"
           ogDescription="A local restaurant loyalty program: Star Rewards at Flavor Isle in Smiths Grove — 1 Star per $1, free food from 50 Stars, free to join."
           ogImage="https://base44.app/api/apps/6a95fe085a23d5fd44d8cc53/files/mp/public/6a95fe085a23d5fd44d8cc53/3121a3df2_card-rewards.png"
