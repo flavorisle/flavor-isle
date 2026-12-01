@@ -187,17 +187,32 @@ Deno.serve(async (req) => {
       content: `${smsContext}${body}`,
     });
 
+    // Wait for the turn to SETTLE, not just for the first assistant message.
+    // An order turn makes Smashie look up live menu prices before answering, so
+    // he emits a filler first ("let me pull up the live menu") and the real
+    // reply lands a moment later. Sending the filler left the customer with no
+    // answer — and no way to finish a text order. So poll until the assistant
+    // side has stopped changing for about a second, and take the last non-empty
+    // message. The 11s deadline keeps us inside Twilio's 15s request window.
     let messages = [];
-    // Keep the whole webhook inside Twilio's 15s request window: 28 polls at
-    // 250ms plus the conversation reads stays under it, so Twilio never times
-    // the webhook out (error 11200) and drops the reply.
-    for (let attempt = 0; attempt < 28; attempt += 1) {
+    let lastSignature = '';
+    let quietPolls = 0;
+    const deadline = Date.now() + 11000;
+    while (Date.now() < deadline) {
       await new Promise(resolve => setTimeout(resolve, 250));
       const refreshed = await base44.asServiceRole.agents.getConversation(conversationId);
       messages = refreshed.messages || [];
-      if (messages.filter(m => m.role === 'assistant').length > priorAssistantCount) break;
+      const assistant = messages.filter(m => m.role === 'assistant');
+      const signature = `${assistant.length}:${String(assistant[assistant.length - 1]?.content || '').length}`;
+      if (assistant.length > priorAssistantCount && signature === lastSignature) {
+        quietPolls += 1;
+        if (quietPolls >= 4) break;
+      } else {
+        quietPolls = 0;
+      }
+      lastSignature = signature;
     }
-    const assistantMessages = messages.filter(m => m.role === 'assistant');
+    const assistantMessages = messages.filter(m => m.role === 'assistant' && String(m.content || '').trim());
     const lastReply = assistantMessages[assistantMessages.length - 1];
     // Strip any structured token Smashie may have emitted for another channel
     // (call transfers, phone messages) — raw tokens must never reach a
