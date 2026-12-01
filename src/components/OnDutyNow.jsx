@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchCrew } from '@/lib/crewCache';
+import { crewDisplayName } from '@/lib/crewTitles';
 
 // "On the floor right now" — the crew actually clocked in at this moment,
 // straight from the Square clock by way of the Pulse staff app.
@@ -34,7 +35,7 @@ export default function OnDutyNow({ open, variant = 'band' }) {
     return (
       <div className="flex items-center justify-center gap-2 flex-wrap text-sm text-obsidian-roast">
         <span className="font-heading uppercase tracking-widest text-[12px] text-midnight-cherry">On the floor now</span>
-        <span className="font-semibold">{crew.map((p) => p.first_name).join(' · ')}</span>
+        <span className="font-semibold">{crew.map((p) => crewDisplayName(p.first_name)).join(' · ')}</span>
       </div>
     );
   }
@@ -50,7 +51,7 @@ export default function OnDutyNow({ open, variant = 'band' }) {
               <span className="w-6 h-6 rounded-full bg-midnight-cherry/10 text-midnight-cherry font-heading text-[13px] flex items-center justify-center">
                 {p.first_name.charAt(0)}
               </span>
-              {p.first_name}
+              {crewDisplayName(p.first_name)}
             </li>
           ))}
         </ul>
