@@ -19,6 +19,7 @@ const ORDER_LINKS = [
   { label: 'Tasty Threads Merch', to: '/merch' },
   { label: 'Star Rewards', to: '/rewards' },
   { label: 'Newsletter', to: '/newsletter' },
+  { label: 'Newsletter Archive', to: '/newsletter-archive' },
   { label: 'My Account', to: '/account' },
 ];
 

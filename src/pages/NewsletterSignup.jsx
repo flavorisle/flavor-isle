@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -104,6 +105,9 @@ export default function NewsletterSignup() {
       <section className="max-w-2xl mx-auto px-4 sm:px-6 pb-4">
         <h2 className="font-heading text-3xl sm:text-4xl text-obsidian-roast">Newsletter archive</h2>
         <p className="text-sm text-muted-foreground font-body mt-2">Newest issue first.</p>
+        <Link to="/newsletter-archive" className="inline-flex items-center gap-1 mt-3 text-sm font-heading text-midnight-cherry hover:underline">
+          See all archived issues →
+        </Link>
       </section>
 
       <section className="max-w-2xl mx-auto px-4 sm:px-6 pb-8">
