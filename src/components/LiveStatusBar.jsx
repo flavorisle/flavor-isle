@@ -233,7 +233,10 @@ export default function LiveStatusBar() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="min-w-0" aria-live="polite">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 animate-pulse ${dot}`} />
+            {/* Same 14px column as the flame below, so both centres line up. */}
+            <span className="flex w-3.5 flex-shrink-0 justify-center">
+              <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
+            </span>
             <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
             <Link
               to="/what-to-expect"
