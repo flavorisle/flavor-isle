@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, ArrowRight } from 'lucide-react';
+import { Clock, ArrowRight, Flame } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import useLiveStatus from '@/hooks/useLiveStatus';
 import { pickupQuote } from '@/lib/waitQuote';
@@ -16,7 +16,7 @@ const ORDER_TYPES = [
 
 export default function StickyOrderBar() {
   const { orderType, setOrderType, pickupMethod, setPickupMethod, orderingEnabled, menuSetting } = useCart();
-  const { waitMin, isClosed, deliveryEnabled } = useLiveStatus();
+  const { waitMin, wait, activeCount, isClosed, deliveryEnabled } = useLiveStatus();
   const navigate = useNavigate();
 
   if (!orderingEnabled) return null;
@@ -32,7 +32,18 @@ export default function StickyOrderBar() {
         className="md:hidden fixed inset-x-0 z-30 bg-white border-t-2 border-midnight-cherry/20 shadow-float-lg"
         style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
       >
-        <div className="flex items-center gap-2 px-3 py-2">
+        <p className="flex items-center gap-1.5 px-3 pt-1.5 text-xs text-patina-mint font-heading uppercase tracking-wide">
+          <Flame size={12} className="text-smashie-yellow flex-shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {isClosed
+              ? 'Kitchen is closed'
+              : (Number(activeCount) || 0) === 0
+                ? 'Kitchen is clear'
+                : `${activeCount} order${Number(activeCount) === 1 ? '' : 's'} in progress`}
+            {!isClosed && wait ? ` · wait ${wait}` : ''}
+          </span>
+        </p>
+        <div className="flex items-center gap-2 px-3 pb-2 pt-1">
           <div className="flex gap-0.5 bg-muted rounded-full p-0.5 flex-shrink-0">
             {/* Issue #309: no Delivery pill at all while delivery is paused. */}
             {ORDER_TYPES.filter(opt => opt.orderType !== 'delivery' || deliveryEnabled).map(opt => (
