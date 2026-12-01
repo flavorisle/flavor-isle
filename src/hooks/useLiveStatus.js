@@ -138,7 +138,7 @@ export default function useLiveStatus() {
     // Trust the backend's computed level (single source of truth) so the
     // top bar always matches the data the hero card reads. Fall back to a
     // client-side recompute only if the backend didn't send a level.
-    level = BUSYNESS_STAGES.find(s => s.level === data.busyness_level) || getBusynessStage(data.liveCount ?? 0);
+    level = BUSYNESS_STAGES.find(s => s.level === data.busyness_level) || getBusynessStage(data.last60 ?? data.liveCount ?? 0);
   }
 
   return {
@@ -152,10 +152,11 @@ export default function useLiveStatus() {
     minutesUntilOpen,
     openTime: !todayHours.closed && todayHours.open ? formatTime12(todayHours.open) : null,
     level,
-    // One wait number everywhere: the busyness stage's own timeframe, so the
-    // header, the order pages and the FAQs can never quote different waits.
-    wait: level?.waitRange || '',
-    waitMin: level?.waitMin ?? 14,
+    // One wait number everywhere: the live estimate the busyness read sends,
+    // never a stage band, so the header, the order pages and the FAQs can never
+    // quote different waits.
+    wait: data?.estimated_wait || '',
+    waitMin: data?.estimated_wait_min ?? 14,
     recovering: data?.recovering ?? false,
     // Orders in progress = orders in the last 10 minutes.
     activeCount: data?.last10 ?? 0,

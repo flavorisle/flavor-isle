@@ -25,6 +25,7 @@ export interface LiveBusyness {
   estimated_wait_min: number;
   recovering: boolean;
   last30: number;
+  last60: number;
   last10: number;
   recentInflow: number;
   closure_message?: string;
@@ -32,8 +33,8 @@ export interface LiveBusyness {
 
 const MIN = 60000;
 // One read covers everything below: the held level looks back at most
-// THROUGHPUT + LEVEL_HOLD minutes, which is 38 — 60 leaves headroom.
-const PULSE_WINDOW_MINUTES = 60;
+// LEVEL_WINDOW + LEVEL_HOLD minutes, which is 68 — 70 leaves headroom.
+const PULSE_WINDOW_MINUTES = 70;
 
 // Returns the current live kitchen status. `base44` is a service-role client
 // (createClientFromRequest) from the calling backend function.
@@ -47,6 +48,7 @@ export async function getLiveBusyness(base44): Promise<LiveBusyness> {
       estimated_wait_min: 0,
       recovering: false,
       last30: 0,
+      last60: 0,
       last10: 0,
       recentInflow: 0,
       closure_message: storeStatus.message,
@@ -68,17 +70,18 @@ export async function getLiveBusyness(base44): Promise<LiveBusyness> {
   const countSince = (minutes) => times.filter((t) => t >= nowMs - minutes * MIN).length;
 
   const last30 = countSince(30);
+  const last60 = countSince(60);
   const last10 = countSince(10);
   const recentInflow = countSince(RECENT_WINDOW_MINUTES);
 
-  // Level with an 8-minute hold: the highest 30-minute count seen in the last
+  // Level with an 8-minute hold: the highest 60-minute count seen in the last
   // LEVEL_HOLD_MINUTES minutes. The level rises the moment the count crosses a
   // threshold and cannot fall until the count has been under it for 8 straight
   // minutes.
   let heldCount = 0;
   for (let m = 0; m <= LEVEL_HOLD_MINUTES; m++) {
     const hi = nowMs - m * MIN;
-    const lo = hi - 30 * MIN;
+    const lo = hi - 60 * MIN;
     const c = times.filter((t) => t > lo && t <= hi).length;
     if (c > heldCount) heldCount = c;
   }
@@ -106,6 +109,7 @@ export async function getLiveBusyness(base44): Promise<LiveBusyness> {
     estimated_wait_min: regressed.waitMin,
     recovering: regressed.recovering,
     last30,
+    last60,
     last10,
     recentInflow,
   };

@@ -17,14 +17,14 @@ const ORDER_TYPES = [
   { id: 'delivery', label: 'Delivery', Icon: Bike, tip: 'We bring it to your door.' },
 ];
 
-// Issue #297 Part B: one source for wait times — each blurb is a template filled
-// from that level's own BUSYNESS_STAGES waitRange, so this page can never quote
-// a wait that contradicts the level it is showing.
+// Issue #297 Part B: the blurbs describe the kitchen only. No fixed minute range
+// is stated here — the live estimate at the top of the page is the only wait
+// this page quotes.
 const LEVEL_BLURBS = {
-  'Slammed': (range) => `We're in the weeds. Orders are running ${range}. Schedule a later pickup time whenever you can.`,
-  'Busy': (range) => `The kitchen is cooking at full tilt. Plan on ${range} — scheduling ahead is a smart move.`,
-  'A Little Busy': (range) => `A steady stream of orders is coming in. Expect a ${range} wait from the time you place your order.`,
-  'Running Smooth': (range) => `The board is clear and the grill is hot. Orders start right away — about ${range}.`,
+  'Slammed': "We're in the weeds. Schedule a later pickup time whenever you can.",
+  'Busy': 'The kitchen is cooking at full tilt. Scheduling ahead is a smart move.',
+  'A Little Busy': 'A steady stream of orders is coming in. Expect a short wait from the time you place your order.',
+  'Running Smooth': 'The board is clear and the grill is hot. Orders start right away.',
 };
 
 export default function BusynessGuide() {
@@ -114,11 +114,8 @@ export default function BusynessGuide() {
                     <Icon size={22} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                      <h3 className="font-heading text-lg text-obsidian-roast">{stage.level}</h3>
-                      <span className="text-sm font-semibold text-patina-mint">{stage.waitRange}</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground mt-1">{LEVEL_BLURBS[stage.level]?.(stage.waitRange)}</p>
+                    <h3 className="font-heading text-lg text-obsidian-roast">{stage.level}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">{LEVEL_BLURBS[stage.level]}</p>
                     {isCurrent && (
                       <span className="inline-block mt-2 text-xs font-heading text-midnight-cherry bg-midnight-cherry/10 px-2.5 py-1 rounded-full">
                         This is right now

@@ -8,16 +8,19 @@ export default function ConversionNudgeBar() {
   // this strip can never disagree with the status bar above it.
   const { wait, activeCount, deliveryEnabled } = useLiveStatus();
   const activeOrders = activeCount || 0;
-  const waitText = wait || '~14 min';
+  // Only the live estimate — with none sent, the wait line is left out entirely.
+  const waitText = wait || '';
 
   const messages = [
     activeOrders > 0
       ? `🔥 ${activeOrders} order${activeOrders !== 1 ? 's' : ''} on the grill right now`
       : null,
     '⭐ 2nd online order scores 50 bonus Stars → free food awaits',
-    deliveryEnabled
-      ? `🚚 Pickup ready in ${waitText} · Delivery in ${waitText}`
-      : `🚚 Pickup ready in ${waitText}`,
+    waitText
+      ? (deliveryEnabled
+        ? `🚚 Pickup ready in ${waitText} · Delivery in ${waitText}`
+        : `🚚 Pickup ready in ${waitText}`)
+      : null,
     '❤️ Family-owned in Smiths Grove since 1964',
   ].filter(Boolean);
 

@@ -24,7 +24,7 @@ export default function ExpressPickupStrip() {
         <Zap size={16} className="text-smashie-yellow flex-shrink-0" />
         <p className="text-sm font-body leading-tight">
           <strong className="font-heading tracking-wide">Express Pickup:</strong>{' '}
-          Ready in {wait || '~14 min'}. Order on your phone, pull into Curbside, and we bring it out hot.
+          {wait ? `Ready in ${wait}. ` : ''}Order on your phone, pull into Curbside, and we bring it out hot.
         </p>
       </div>
     </div>

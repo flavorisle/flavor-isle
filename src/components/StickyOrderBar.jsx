@@ -60,7 +60,7 @@ export default function StickyOrderBar() {
           </div>
 
           <div className="flex items-center gap-1 text-xs text-patina-mint font-heading whitespace-nowrap flex-shrink-0">
-            <Clock size={12} /> {isClosed ? 'Closed' : wait || '~14 min'}
+            <Clock size={12} /> {isClosed ? 'Closed' : wait}
           </div>
 
           <button

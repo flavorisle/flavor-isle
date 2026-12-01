@@ -7,7 +7,7 @@ import useLiveStatus from '@/hooks/useLiveStatus';
 // Every number here is read, never guessed: orders in progress and the wait come
 // from the same live busyness read the What to Expect page publishes
 // (useLiveStatus → getBusyness, which counts the live Order rows), and the wait
-// wording is that busyness level's own waitRange. When the store is closed the
+// is the live estimate that same read sends. When the store is closed the
 // closed message replaces the wait — no estimate is ever shown for a closed
 // kitchen. Read-only: nothing here writes.
 const CLOSED_COPY = "We're closed right now. Online ordering opens back up before we open for pickup.";
@@ -19,8 +19,8 @@ export default function KitchenNow({ compact = false }) {
   const ordersLabel = orders === 0
     ? 'Kitchen is clear'
     : `${orders} order${orders === 1 ? '' : 's'} in progress`;
-  // The level's own published wording — never a new number.
-  const waitLabel = level?.waitRange || wait || '';
+  // The live estimate from getBusyness — never a stage band.
+  const waitLabel = wait || '';
   const closedLabel = closureMessage ? `We're closed right now — ${closureMessage}` : CLOSED_COPY;
 
   if (compact) {
