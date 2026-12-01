@@ -1,4 +1,6 @@
 import React from 'react';
+import { Ban } from 'lucide-react';
+import { isPlainOption } from '@/lib/plainOption';
 
 // Issue #324 — one modifier option as a tile: 120px wide, photo on top, the
 // name (with its price on the same line) under it, and a Lite / Reg / Ex strip
@@ -35,6 +37,9 @@ const FOOTER = 19;
 export default function ModifierTile({ name, price, state, photo, onSelect, disabled, levels = false }) {
   const active = state != null;
   const initial = String(name || '').trim().charAt(0).toUpperCase();
+  // A removal ("No cheese", "No sauce", "No toppings", "None" bread) has no
+  // food to photograph, so it shows a prohibited sign instead of a photo.
+  const removal = isPlainOption(name);
   const hasPrice = Number(price) > 0;
   const segments = Array.isArray(levels)
     ? SEGMENTS.filter((segment) => levels.includes(segment.key))
@@ -74,7 +79,23 @@ export default function ModifierTile({ name, price, state, photo, onSelect, disa
           cursor: disabled ? 'not-allowed' : 'pointer',
         }}
       >
-        {photo?.url ? (
+        {removal ? (
+          <div
+            aria-hidden="true"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '100%',
+              aspectRatio: '1 / 1',
+              borderRadius: 10,
+              background: '#ffffff',
+              border: '1px solid #e2d6c0',
+            }}
+          >
+            <Ban size={40} strokeWidth={2.75} color="#CC3300" />
+          </div>
+        ) : photo?.url ? (
           <img
             src={photo.url}
             alt={photo.alt || name}

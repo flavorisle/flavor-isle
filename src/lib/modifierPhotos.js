@@ -126,7 +126,9 @@ export const MODIFIER_PHOTOS = {
   "NACHO": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/ed175c722_generated_image.png",
   "NACHO CHEESE": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/ed175c722_generated_image.png",
   "NUTS": "https://items-images-production.s3.us-west-2.amazonaws.com/files/367001aa7075189291284923c5c621b35ece7980/original.jpeg",
-  "ONION": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/7d076c0e3_generated_image.png",
+  // Plain "Onion" on a burger is sliced onions, the same photo as "Sliced
+  // Onions". Only a name that says diced (or grilled) takes its own shot.
+  "ONION": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/4da6ffa25_generated_image.png",
   "ORANGE": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/cdd827542_generated_image.png",
   "ORANGE CREAMSICLE": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/cdd827542_generated_image.png",
   "ORANGE SYRUP": "https://media.base44.com/images/public/6a95fe085a23d5fd44d8cc53/cdd827542_generated_image.png",
