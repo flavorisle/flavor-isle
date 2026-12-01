@@ -145,18 +145,14 @@ export default function Home() {
       {/* ── COMMUNITY NEWS LINK (small, top of page) ── */}
       <div className="bg-vanilla-malt border-b border-midnight-cherry/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          {/* Same two-column rhythm as the status lines above: the icon sits in
-              the logo's column and the words start flush under the wordmark. */}
           <Link
             to="/community-news"
-            className="grid grid-cols-[0.875rem_1fr] sm:grid-cols-[3.5rem_1fr] items-center gap-x-2 pb-1 text-xs sm:text-sm font-heading uppercase tracking-widest leading-none text-midnight-cherry hover:text-obsidian-roast transition-colors"
+            className="flex items-center justify-center gap-2 pb-1 text-xs sm:text-sm font-heading uppercase tracking-widest leading-none text-midnight-cherry hover:text-obsidian-roast transition-colors whitespace-nowrap"
           >
-            <Newspaper size={14} className="justify-self-center" aria-hidden="true" />
-            <span className="flex items-center gap-2 flex-wrap">
-              <span>Community News</span>
-              <span className="hidden sm:inline font-body normal-case tracking-normal text-muted-foreground">&mdash; what&rsquo;s happening at the Isle</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </span>
+            <Newspaper size={14} aria-hidden="true" />
+            <span>Community News</span>
+            <span className="hidden sm:inline font-body normal-case tracking-normal text-muted-foreground">&mdash; what&rsquo;s happening at the Isle</span>
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>
