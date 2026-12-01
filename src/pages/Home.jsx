@@ -130,9 +130,9 @@ export default function Home() {
       <Seo
         path="/"
         title="Flavor Isle | Burgers & Shakes Near I-65 Exit 38, Smiths Grove"
-        description="Food near me, solved: hand-patted burgers, real-fruit shakes and hot sides at I-65 Exit 38 in Smiths Grove, KY since 1964. Order online for pickup."
-        ogTitle="Flavor Isle | Burgers & Shakes Near I-65 Exit 38, Smiths Grove"
-        ogDescription="Food near me, solved: hand-patted burgers, real-fruit shakes and hot sides at I-65 Exit 38 in Smiths Grove, KY since 1964. Order online for pickup."
+        description="Food near me, solved: build-your-own hand-patted burgers, chuckwagons, tenderloins, chicken, 15 sides and 29 milkshake flavors at I-65 Exit 38 in Smiths Grove, KY since 1964. Order online for pickup."
+        ogTitle="Flavor Isle | Burgers, Chicken & 29 Milkshakes, I-65 Exit 38"
+        ogDescription="Build-your-own hand-patted burgers, chuckwagons, tenderloins, chicken, 15 sides and 29 milkshake flavors at I-65 Exit 38 in Smiths Grove, KY since 1964. Order online for pickup."
         ogImage="https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/1503a227d_IMG_0428.jpg"
         ogImageAlt="Flavor Isle burgers & shakes storefront in Smiths Grove, KY"
       />
@@ -163,7 +163,7 @@ export default function Home() {
       <FullBleedHero
         imageUrl={HERO_PHOTO}
         heading="Best Burgers and Milkshakes in Kentucky"
-        subheading="Hand-Patted Burgers and Hand-Spun Milkshakes"
+        subheading="Build-Your-Own Burgers, Chuckwagons, Tenderloins and 29 Milkshakes"
         ctaLabel="Order online"
         ctaTo="/menu"
         tagline="Best Burgers and Milkshakes in Smiths Grove"
