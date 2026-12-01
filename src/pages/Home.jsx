@@ -147,7 +147,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Link
             to="/community-news"
-            className="flex items-center justify-center gap-2 py-2 text-xs sm:text-sm font-heading uppercase tracking-widest text-midnight-cherry hover:text-obsidian-roast transition-colors whitespace-nowrap"
+            className="flex items-center justify-center gap-2 py-1 text-xs sm:text-sm font-heading uppercase tracking-widest text-midnight-cherry hover:text-obsidian-roast transition-colors whitespace-nowrap"
           >
             <Newspaper size={14} aria-hidden="true" />
             <span>Community News</span>
