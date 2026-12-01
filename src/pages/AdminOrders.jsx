@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 import PullRefreshIndicator from '@/components/PullRefreshIndicator';
 import {
-  ShoppingBag, RefreshCw, Phone, Globe, Store, ChefHat, XCircle,
+  ShoppingBag, RefreshCw, Phone, Globe, Store, ChefHat, Check, XCircle,
   MapPin, Clock, Search, ChevronDown, ChevronUp, Receipt, Shirt, Printer, Mail, MessageSquare, RotateCcw, Banknote
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -75,13 +75,16 @@ function StatCard({ label, value, Icon, tone }) {
   );
 }
 
-function OrderCard({ order, onAdvance, onRequestCancel, onRequestRefund, onPrintBagTicket }) {
+function OrderCard({ order, onAdvance, onRequestCancel, onComplete, onRequestRefund, onPrintBagTicket }) {
   const [expanded, setExpanded] = useState(false);
   const source = getOrderSource(order);
   const badge = SOURCE_BADGE[source];
   const items = order.items || [];
   const canAdvance = !!NEXT_STATUS[order.status];
   const isActive = ACTIVE_STATUSES.includes(order.status);
+  // A ready order's step button already reads "Mark as Completed", so it must
+  // not get a second one.
+  const canComplete = isActive && order.status !== 'ready';
   const isOnline = source === 'online';
   // Anything that was actually paid can give a single item back, without the
   // ticket being cancelled. Unpaid and cancelled orders have nothing to return.
@@ -138,6 +141,14 @@ function OrderCard({ order, onAdvance, onRequestCancel, onRequestRefund, onPrint
               className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-full border-2 border-patina-mint/40 text-patina-mint font-heading text-sm hover:bg-patina-mint hover:text-white transition-colors"
             >
               <RotateCcw size={15} /> Refund item
+            </button>
+          )}
+          {canComplete && (
+            <button
+              onClick={() => onComplete(order)}
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-full border-2 border-patina-mint/40 text-patina-mint font-heading text-sm hover:bg-patina-mint hover:text-white transition-colors"
+            >
+              <Check size={15} /> Mark as Completed
             </button>
           )}
           {isActive && (
@@ -308,6 +319,11 @@ export default function AdminOrders() {
     if (!next) return;
     await base44.entities.Order.update(order.id, { status: next });
     setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: next } : o));
+  };
+
+  const complete = async (order) => {
+    await base44.entities.Order.update(order.id, { status: 'completed' });
+    setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: 'completed' } : o));
   };
 
   const stats = useMemo(() => {
@@ -502,7 +518,7 @@ export default function AdminOrders() {
           ) : (
             <div className="space-y-3">
               {filtered.map(order => (
-                <OrderCard key={order.id} order={order} onAdvance={advance} onRequestCancel={setCancelTarget} onRequestRefund={setRefundTarget} onPrintBagTicket={setBagTicketOrder} />
+                <OrderCard key={order.id} order={order} onAdvance={advance} onRequestCancel={setCancelTarget} onComplete={complete} onRequestRefund={setRefundTarget} onPrintBagTicket={setBagTicketOrder} />
               ))}
             </div>
           )}
