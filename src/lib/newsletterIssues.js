@@ -1,11 +1,21 @@
 import IssueProductUpdate from '@/components/newsletter/IssueProductUpdate';
 import IssueWinterBliss from '@/components/newsletter/IssueWinterBliss';
 import IssueNovember2026 from '@/components/newsletter/IssueNovember2026';
+import IssueReviewsNov29 from '@/components/newsletter/IssueReviewsNov29';
 
 // Every newsletter issue the archive can render, newest first. Add an issue here
 // after writing its component and it appears on /newsletter-archive with no other
 // change needed.
 export const NEWSLETTER_ISSUES = [
+  {
+    slug: 'reviews-november-29-2026',
+    date: 'November 29, 2026',
+    title: '787 reviews, and the same few words keep showing up.',
+    summary: 'What 787 Google, Yelp, Tripadvisor, Facebook and Trustpilot reviews say, plus the six orders people keep naming.',
+    image: 'https://base44.app/api/apps/6a3d84f2fe4ae4efe7f629bf/files/mp/public/6a3d84f2fe4ae4efe7f629bf/dfe735e71_reviews-og.png',
+    imageAlt: 'What people are saying about Flavor Isle',
+    Component: IssueReviewsNov29,
+  },
   {
     slug: 'product-update-november-10-2026',
     date: 'November 10, 2026',
