@@ -187,10 +187,14 @@ export default async function (req) {
       return !ability || abilityEnabled(settings, ability);
     });
 
+    // A pass-through caller is handed to the counter the instant the session is
+    // accepted, so the model must not speak at all — no greeting, no hello.
+    const silentHandoff = counterPassThrough && counterTarget;
+
     const accepted = await acceptLiveSession(sessionId, apiKey, {
       type: 'live',
       model: LIVE_MODEL,
-      instructions: `${VOICE_INSTRUCTIONS}\n\n${context}\n\n${smashieAdminContext(settings)}\n\nWhen OPEN use this introduction after the welcome, without saying your name: ${phoneIntro(settings)}`,
+      instructions: `${silentHandoff ? 'SILENT HANDOFF: Do not speak. Say nothing at all until the caller speaks. This call is being connected to the counter right now.\n\n' : ''}${VOICE_INSTRUCTIONS}\n\n${context}\n\n${smashieAdminContext(settings)}\n\nWhen OPEN use this introduction after the welcome, without saying your name: ${phoneIntro(settings)}`,
       audio: { output: { voice: VOICE } },
       delegation: {
         type: 'responses',

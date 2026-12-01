@@ -1,5 +1,7 @@
 import { secrets } from 'base44:runtime';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { fastGreetingResponse } from '../../shared/smashieFastGreeting.ts';
+import { isSilentPassThrough, passThroughResponse } from '../../shared/counterPassThrough.ts';
 import { validTwilioSignature } from '../../shared/twilioSmsSignature.ts';
 import { relayKeyValue } from '../../shared/internalRelay.ts';
 
@@ -19,6 +21,17 @@ export default async function(req) {
     if (!await validTwilioSignature(req, params, 'twilioVoiceRouter')) {
       console.warn('twilioVoiceRouter: rejected unsigned request');
       return new Response('Invalid signature', { status: 403 });
+    }
+
+    // A counter pass-through caller must hear nothing from Smashie, so the list
+    // is checked before the fixed hello plays. Only the first request of a fresh
+    // call qualifies; callbacks, transfers and speech turns are untouched.
+    const firstRequest = !incomingUrl.searchParams.get('callback') && !incomingUrl.searchParams.get('transfer')
+      && !incomingUrl.searchParams.get('greetingStarted') && !params.get('callback')
+      && !params.get('transfer') && !params.get('greetingStarted') && !params.get('SpeechResult');
+    if (firstRequest && await isSilentPassThrough(createClientFromRequest(req), params.get('From') || '')) {
+      console.log('Counter pass-through: ringing the counter with no Smashie greeting.');
+      return passThroughResponse();
     }
 
     const greeting = fastGreetingResponse(incomingUrl, params);

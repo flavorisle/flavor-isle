@@ -4,11 +4,11 @@ import { waitUntil } from 'base44:runtime';
 import { getSmashieSettings } from '../../shared/smashieSettings.ts';
 import { phoneIntro, abilityEnabled, smashieAdminContext } from '../../shared/smashieAdminContext.ts';
 import { findBlock, blockedCallerInstruction } from '../../shared/blockedContacts.ts';
-import { isPassThrough } from '../../shared/counterPassThrough.ts';
+import { isSilentPassThrough, passThroughResponse } from '../../shared/counterPassThrough.ts';
 import { processPhoneMessageTurn } from '../../shared/phoneMessage.ts';
 import { lookupCustomerByPhone } from '../../shared/squareCustomer.ts';
 import { todayChicago } from '../../shared/busynessTime.ts';
-import { getPhoneStoreStatus, getPhysicalStoreStatus } from '../../shared/storeState.ts';
+import { getPhoneStoreStatus } from '../../shared/storeState.ts';
 import { getBusynessStage, COOK_WINDOW_MINUTES } from '../../shared/busynessStages.ts';
 import { fastGreetingResponse, SMASHIE_HELLO } from '../../shared/smashieFastGreeting.ts';
 import { greetingAudio } from '../../shared/smashieGreetingAudio.ts';
@@ -114,6 +114,19 @@ export default async function(req) {
     const from = params.get('From') || '';
     const speechResult = params.get('SpeechResult') || '';
     const url = new URL(req.url);
+    const base44 = createClientFromRequest(req);
+
+    // A counter pass-through caller must hear nothing from Smashie — not even
+    // the fixed hello — so the list is checked before any audio is returned.
+    // Only the first request of a fresh call qualifies.
+    const firstRequest = !url.searchParams.get('callback') && !url.searchParams.get('transfer')
+      && !url.searchParams.get('greetingStarted') && !params.get('callback')
+      && !params.get('transfer') && !params.get('greetingStarted') && !speechResult;
+    if (firstRequest && await isSilentPassThrough(base44, from)) {
+      console.log(`Counter pass-through: routing call ${callSid} from ${from} straight to the counter with no greeting.`);
+      return passThroughResponse();
+    }
+
     const greeting = fastGreetingResponse(url, params);
     if (greeting) return greeting;
     const greetingStarted = url.searchParams.get('greetingStarted') === '1' || params.get('greetingStarted') === '1';
@@ -145,7 +158,6 @@ export default async function(req) {
 
     console.log(`Voice call ${callSid} from ${from}, speech: "${speechResult}"`);
 
-    const base44 = createClientFromRequest(req);
     const VoiceResponse = twilio.twiml.VoiceResponse;
 
     // --- Transfer callback (counter didn't answer / phone off hook) ---
@@ -203,29 +215,12 @@ export default async function(req) {
     if (!isCallback && !speechResult) {
       const settings = await getSmashieSettings(base44);
 
-      // Issue #93 (C2): counter pass-through on the Twilio pipeline, so the
-      // list holds whichever pipeline answers. It runs BEFORE the Smashie
-      // switches: a listed caller rings the counter even when Smashie's phone
-      // answering is off. The block list wins, and the gate is the physical
-      // doors (hours, closure, 24/7 override) — not whether online ordering is
-      // on, because a paused online menu must not stop the crew taking a call.
-      const doorsOpen = (await getPhysicalStoreStatus(base44)).open;
-      if (doorsOpen && from) {
-        const passThroughBlock = await findBlock(base44, { phone: from }).catch((e) => {
-          console.error('Blocked-contact lookup failed, continuing as a normal call:', e.message);
-          return null;
-        });
-        const passThrough = !passThroughBlock && (await isPassThrough(base44, from));
-        if (passThrough) {
-          try {
-            const passTwiml = new VoiceResponse();
-            passTwiml.redirect({ method: 'POST' }, 'https://flavor-isle.com/functions/counterTransferTwiml');
-            console.log(`Counter pass-through: routing call ${callSid} from ${from} straight to the counter.`);
-            return new Response(passTwiml.toString(), { headers: { 'Content-Type': 'text/xml' } });
-          } catch (e) {
-            console.error('Counter pass-through routing failed, continuing as a normal call:', e.message);
-          }
-        }
+      // Issue #93 (C2): safety net for a call whose hello already played (a
+      // greeting request that started before this check existed, or a retry).
+      // Same rules: the block list wins and the doors must be physically open.
+      if (await isSilentPassThrough(base44, from)) {
+        console.log(`Counter pass-through: routing call ${callSid} from ${from} straight to the counter.`);
+        return passThroughResponse();
       }
 
       if (!settings.voice_ordering_enabled) {
