@@ -55,10 +55,14 @@ export async function isSilentPassThrough(base44, phone) {
   }
 }
 
-// The hand-off itself: no Play, no Say, nothing from Smashie.
+// The hand-off itself: ring the counter number straight away. No Play, no Say,
+// no hold music and no press-1 screen — the caller is simply transferred.
 export function passThroughResponse() {
+  const raw = Deno.env.get('COUNTER_PHONE_NUMBER') || '2705634618';
+  const digits = String(raw).replace(/\D/g, '');
+  const counter = digits.length === 10 ? `+1${digits}` : `+${digits}`;
   return new Response(
-    '<?xml version="1.0" encoding="UTF-8"?><Response><Redirect method="POST">https://flavor-isle.com/functions/counterTransferTwiml</Redirect></Response>',
+    `<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeout="180">${counter}</Dial></Response>`,
     { headers: { 'Content-Type': 'text/xml' } },
   );
 }

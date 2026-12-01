@@ -30,9 +30,9 @@ export default function CounterPassThroughPanel() {
       <div className="bg-white rounded-2xl border border-border p-4 flex gap-3">
         <PhoneForwarded className="text-midnight-cherry flex-shrink-0 mt-0.5" size={20} />
         <p className="text-sm text-muted-foreground">
-          Calls from these numbers skip Smashie and ring the counter phone instead, so a person answers. This works whenever the doors are
-          open, even if online ordering or Smashie's phone answering is switched off; after hours the normal closed message runs. A number
-          that is also on the block list stays blocked.
+          Calls from these numbers are transferred straight to (270) 563-4618 — Smashie says nothing and the caller hears no screening step.
+          This works whenever the doors are open, even if online ordering or Smashie's phone answering is switched off; after hours the
+          normal closed message runs. A number that is also on the block list stays blocked.
         </p>
       </div>
 
