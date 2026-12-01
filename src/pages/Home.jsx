@@ -143,11 +143,11 @@ export default function Home() {
       <CartDrawer />
 
       {/* ── COMMUNITY NEWS LINK (small, top of page) ── */}
-      <div className="bg-vanilla-malt border-b border-midnight-cherry/15">
+      <div className="bg-vanilla-malt border-b border-midnight-cherry/15 -mt-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Link
             to="/community-news"
-            className="flex items-center justify-center gap-2 py-1 text-xs sm:text-sm font-heading uppercase tracking-widest text-midnight-cherry hover:text-obsidian-roast transition-colors whitespace-nowrap"
+            className="flex items-center justify-center gap-2 pt-0 pb-1 text-xs sm:text-sm font-heading uppercase tracking-widest text-midnight-cherry hover:text-obsidian-roast transition-colors whitespace-nowrap"
           >
             <Newspaper size={14} aria-hidden="true" />
             <span>Community News</span>
