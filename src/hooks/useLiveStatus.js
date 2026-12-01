@@ -138,7 +138,7 @@ export default function useLiveStatus() {
     // Trust the backend's computed level (single source of truth) so the
     // top bar always matches the data the hero card reads. Fall back to a
     // client-side recompute only if the backend didn't send a level.
-    level = BUSYNESS_STAGES.find(s => s.level === data.busyness_level) || getBusynessStage(data.last60 ?? data.liveCount ?? 0);
+    level = BUSYNESS_STAGES.find(s => s.level === data.busyness_level) || getBusynessStage(data.activeCount ?? 0);
   }
 
   return {

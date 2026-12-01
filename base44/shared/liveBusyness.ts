@@ -32,8 +32,8 @@ export interface LiveBusyness {
 }
 
 const MIN = 60000;
-// One read covers everything below: the held level looks back at most
-// LEVEL_WINDOW + LEVEL_HOLD minutes, which is 68 — 70 leaves headroom.
+// One read covers everything below: last60 needs the full hour, and the held
+// level looks back only 10 + LEVEL_HOLD minutes, so 70 covers both.
 const PULSE_WINDOW_MINUTES = 70;
 
 // Returns the current live kitchen status. `base44` is a service-role client
@@ -74,14 +74,15 @@ export async function getLiveBusyness(base44): Promise<LiveBusyness> {
   const last10 = countSince(10);
   const recentInflow = countSince(RECENT_WINDOW_MINUTES);
 
-  // Level with an 8-minute hold: the highest 60-minute count seen in the last
-  // LEVEL_HOLD_MINUTES minutes. The level rises the moment the count crosses a
-  // threshold and cannot fall until the count has been under it for 8 straight
-  // minutes.
+  // The level is the orders in progress — the same 10-minute count the bar
+  // prints as "N orders on the grill" — with an 8-minute cool-down: heldCount is
+  // the highest 10-minute count seen in the last LEVEL_HOLD_MINUTES minutes, so
+  // the level rises the moment the count crosses a threshold and cannot fall
+  // until the count has been under it for 8 straight minutes.
   let heldCount = 0;
   for (let m = 0; m <= LEVEL_HOLD_MINUTES; m++) {
     const hi = nowMs - m * MIN;
-    const lo = hi - 60 * MIN;
+    const lo = hi - 10 * MIN;
     const c = times.filter((t) => t > lo && t <= hi).length;
     if (c > heldCount) heldCount = c;
   }
