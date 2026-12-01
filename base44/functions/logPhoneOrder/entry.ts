@@ -86,8 +86,17 @@ export default async function(req) {
     }
     const paymentProvider = phonePaymentProvider(smashieSettings);
 
-    if (!customer_name || !customer_phone || !items || !Array.isArray(items) || items.length === 0) {
-      return Response.json({ error: 'Missing required fields: customer_name, customer_phone, items' }, { status: 400 });
+    // Website chat takes orders without a phone number — the payment link is
+    // shared right in the chat. A number is still what a text or a call needs, so
+    // when one is given it is validated and used exactly as before.
+    const phoneDigits = String(customer_phone || '').replace(/\D/g, '');
+    const hasPhone = phoneDigits.length >= 10;
+    if (phoneDigits.length > 0 && !hasPhone) {
+      return Response.json({ error: 'That phone number is incomplete. Ask for a 10-digit number, or leave it out in website chat and share the payment link in the chat.' }, { status: 400 });
+    }
+
+    if (!customer_name || !items || !Array.isArray(items) || items.length === 0) {
+      return Response.json({ error: 'Missing required fields: customer_name, items' }, { status: 400 });
     }
     if (items.length > 40) {
       return Response.json({ error: 'That is more lines than one order can hold — please split it or call the counter.' }, { status: 400 });
@@ -96,21 +105,18 @@ export default async function(req) {
     // The payment link is texted to the number the order carries, so a number
     // cannot be used to spray links: at most three link-bearing orders an hour.
     const linkWindowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const recentForPhone = await base44.asServiceRole.entities.Order.filter({
-      customer_phone,
-      created_date: { $gte: linkWindowStart },
-    });
+    const recentForPhone = hasPhone
+      ? await base44.asServiceRole.entities.Order.filter({
+        customer_phone,
+        created_date: { $gte: linkWindowStart },
+      })
+      : [];
     const recentLinks = (recentForPhone || []).filter((o) => o.payment_url).length;
     if (recentLinks >= 3) {
       return Response.json({ error: 'That number already has several recent orders with payment links. Remind the customer to use the link they were texted, or offer the counter.' }, { status: 429 });
     }
-    // The payment link is TEXTED to the customer's number, so a usable phone is
-    // the one hard requirement. Email is optional — when we have one, the same
-    // link is emailed as a backup.
-    const phoneDigits = String(customer_phone).replace(/\D/g, '');
-    if (phoneDigits.length < 10) {
-      return Response.json({ error: 'A valid customer_phone is required — the payment link is texted.' }, { status: 400 });
-    }
+    // Email is optional — when we have one, the same link is emailed as a backup
+    // and the order joins that customer's history.
     // Issue #159 — email typo guard. An address whose ending cannot receive mail
     // (or that is malformed) is never stored; when the guard has a fix, the
     // suggestion travels back in the response so Smashie can read it aloud.
@@ -260,7 +266,7 @@ export default async function(req) {
     // Customer link (issue #96, section A): the caller's number is normalized and
     // matched against the directory, so a phone order joins that person's history
     // rather than sitting apart from it.
-    const customerLink = await customerLinkFields(base44, { phone: customer_phone, email: orderEmail });
+    const customerLink = await customerLinkFields(base44, { phone: hasPhone ? customer_phone : '', email: orderEmail });
 
     // Keep the order pending until the customer pays on the payment page.
     const order = await base44.asServiceRole.entities.Order.create({
@@ -278,7 +284,7 @@ export default async function(req) {
       normalized_phone: customerLink.normalized_phone,
       customer_id: customerLink.customer_id,
       customer_name,
-      customer_phone,
+      customer_phone: hasPhone ? String(customer_phone).trim() : '',
       customer_email: orderEmail,
       delivery_address: delivery_address || '',
       special_instructions: special_instructions || '',
