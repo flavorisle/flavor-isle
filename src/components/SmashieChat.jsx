@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Loader2 } from 'lucide-react';
+import { X, Send, Loader2, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useCart } from '@/context/CartContext';
@@ -52,6 +52,25 @@ function linkifyAppUrls(text) {
   });
 }
 
+// A chat order is saved and priced by logPhoneOrder, but the full payment URL is
+// masked before it reaches the model, so Smashie can only show a dead link
+// (******/pay?order_number=123456). The chat rebuilds the real pay page from the
+// order number and shows it as a button, so a chat order can actually be paid.
+const PAY_REF_RE = /\*{3,}\/pay\?order_number=(\d+)|\/pay\?order_number=(\d+)/i;
+
+function payOrderNumber(text) {
+  const match = String(text || '').match(PAY_REF_RE);
+  return match ? match[1] || match[2] : null;
+}
+
+function stripMaskedPayLink(text) {
+  return String(text || '')
+    .replace(/\*{3,}\/pay\?order_number=\d+\s*\*{0,2}/gi, '')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 const SMASHIE_HEAD = optimizedImageUrl('https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/b05945903_smashiehead.png', 160, 160);
 
 // `embedded` renders the conversation as panel content for the site-wide dock
@@ -63,6 +82,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [blockedInstruction, setBlockedInstruction] = useState('');
   const messagesEndRef = useRef(null);
   const { totalItems } = useCart();
@@ -111,14 +131,46 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
   };
 
   const sendMessage = async () => {
-    if (!input.trim() || sending || !conversation) return;
-    setSending(true);
     const msg = input.trim();
+    if (!msg || sending) return;
+    setSending(true);
+    setSendError('');
     setInput('');
-    const ctx = await buildStatusContext();
-    const blockedCtx = blockedInstruction ? `[[CTX]]${blockedInstruction}[[/CTX]]\n` : '';
-    await base44.agents.addMessage(conversation, { role: 'user', content: `${ctx}${blockedCtx}${msg}` });
+    try {
+      // The conversation is created when the chat opens, but a fast first
+      // message must not be dropped while that is still in flight.
+      let conv = conversation;
+      if (!conv) {
+        conv = await base44.agents.createConversation({
+          agent_name: 'smashie',
+          metadata: { name: 'Smashie Chat' }
+        });
+        setConversation(conv);
+        setBlockedInstruction(await fetchBlockedInstruction());
+        base44.agents.subscribeToConversation(conv.id, (data) => {
+          setMessages(data.messages || []);
+          setSending(false);
+        });
+      }
+      const ctx = await buildStatusContext();
+      const blockedCtx = blockedInstruction ? `[[CTX]]${blockedInstruction}[[/CTX]]\n` : '';
+      await base44.agents.addMessage(conv, { role: 'user', content: `${ctx}${blockedCtx}${msg}` });
+    } catch (e) {
+      // A message that does not go through must never leave the chat locked:
+      // put the text back so the customer can retry or call the counter.
+      setSending(false);
+      setInput(msg);
+      setSendError('That message did not send. Tap send again, or call us at (270) 563-4618.');
+    }
   };
+
+  // Smashie is on the other side of a live model call. If the answer never
+  // lands, the input comes back rather than staying disabled for good.
+  useEffect(() => {
+    if (!sending) return undefined;
+    const id = setTimeout(() => setSending(false), 60000);
+    return () => clearTimeout(id);
+  }, [sending, messages.length]);
 
   const handleKey = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {e.preventDefault();sendMessage();}
@@ -182,9 +234,10 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
             {messages.map((msg, i) => {
             if (msg.role === 'system') return null;
             const isUser = msg.role === 'user';
+            const payNumber = isUser ? null : payOrderNumber(msg.content);
             const cleanContent = isUser
               ? msg.content.replace(/\[\[CTX\]\][\s\S]*?\[\[\/CTX\]\]\n?/g, '').trim()
-              : msg.content.replace(/\[\[TRANSFER\]\]/gi, '').trim();
+              : stripMaskedPayLink(msg.content.replace(/\[\[TRANSFER\]\]/gi, '')).trim();
             return (
               <div key={i} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                   {!isUser &&
@@ -218,6 +271,15 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
                         Build Your Shake →
                       </Link>
                   }
+                    {!isUser && payNumber &&
+                  <Link
+                    to={`/pay?order_number=${payNumber}`}
+                    className="flex items-center gap-2 bg-midnight-cherry text-white text-sm font-heading px-4 py-2.5 rounded-2xl hover:bg-red-800 transition-colors">
+                    
+                        <CreditCard size={15} />
+                        Pay order #{payNumber} →
+                      </Link>
+                  }
                   </div>
                 </div>);
 
@@ -237,7 +299,10 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-border flex gap-2 flex-shrink-0">
+          <div className="p-4 border-t border-border flex flex-wrap gap-2 flex-shrink-0">
+            {sendError && (
+              <p className="w-full text-xs text-destructive font-body">{sendError}</p>
+            )}
             <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
