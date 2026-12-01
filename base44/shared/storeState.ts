@@ -13,8 +13,9 @@ import { todayChicago } from './busynessTime.ts';
 const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-// Online ordering unlocks at 8:00 AM daily — earlier than the doors open — and
-// runs to the closing time. Mirrors src/lib/storeState.js on the website.
+// Online ordering unlocks at 8:00 AM daily, or earlier when the admin sets an
+// earlier opening time for the day. Runs to the closing time. Mirrors
+// src/lib/storeState.js on the website.
 const ORDER_OPEN_MINS = 8 * 60;
 const DEFAULT_CLOSE = '19:00';
 
@@ -197,7 +198,8 @@ export async function getUnifiedStoreState(base44) {
     statusMessage = 'closed today';
   } else {
     const closeMins = toMins(closeToday) ?? toMins(DEFAULT_CLOSE);
-    if (nowMins < ORDER_OPEN_MINS || nowMins >= closeMins) {
+    const openMins = Math.min(ORDER_OPEN_MINS, toMins(dayHours.open) ?? ORDER_OPEN_MINS);
+    if (nowMins < openMins || nowMins >= closeMins) {
       open = false;
       statusMessage = `we open at ${nextOpeningTime(s.business_hours, now)}`;
     } else if (earlyClose) {

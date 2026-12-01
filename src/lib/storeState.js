@@ -10,7 +10,8 @@ import { evaluateClosure } from '@/lib/storeClosure';
 
 export const ORDERING_CLOSED_DEFAULT = 'Ordering is temporarily closed';
 
-// Online ordering unlocks at 8:00 AM daily — earlier than the doors open.
+// Online ordering unlocks at 8:00 AM daily, or earlier when the admin sets an
+// earlier opening time for the day.
 const ORDER_OPEN_MINS = 8 * 60;
 const DEFAULT_CLOSE = '19:00';
 
@@ -102,7 +103,8 @@ export function computeUnifiedStoreState(setting) {
     statusMessage = 'closed today';
   } else {
     const closeMins = toMins(closeToday) ?? toMins(DEFAULT_CLOSE);
-    if (now.totalMinutes < ORDER_OPEN_MINS || now.totalMinutes >= closeMins) {
+    const openMins = Math.min(ORDER_OPEN_MINS, toMins(dayHours.open) ?? ORDER_OPEN_MINS);
+    if (now.totalMinutes < openMins || now.totalMinutes >= closeMins) {
       open = false;
       statusMessage = 'we are closed right now';
     } else if (earlyClose) {
