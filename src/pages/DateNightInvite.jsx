@@ -162,7 +162,7 @@ export default function DateNightInvite() {
     return shell(
       <div className="text-center py-20">
         <div className="w-10 h-10 border-4 border-gray-200 rounded-full animate-spin mx-auto" style={{ borderTopColor: 'var(--midnight-cherry)' }} />
-        <p className="font-heading text-sm text-muted-foreground mt-3">Opening your invite…</p>
+        <p className="font-heading text-sm text-white/75 mt-3">Opening your invite…</p>
       </div>,
     );
   }
@@ -170,8 +170,8 @@ export default function DateNightInvite() {
   if (loadError || !group) {
     return shell(
       <div className="text-center py-16">
-        <h1 className="font-heading text-2xl text-obsidian-roast mb-2">This invite isn&apos;t available</h1>
-        <p className="text-muted-foreground mb-6">{loadError || 'Check the link and try again.'}</p>
+        <h1 className="font-heading text-2xl text-white mb-2">This invite isn&apos;t available</h1>
+        <p className="text-white/75 mb-6">{loadError || 'Check the link and try again.'}</p>
         <Link to="/date-night" className="btn-cherry chrome-hover inline-block px-6 py-3 text-sm font-heading">
           Start a date night
         </Link>
@@ -182,8 +182,8 @@ export default function DateNightInvite() {
   if (group.kind !== 'date_night') {
     return shell(
       <div className="text-center py-16">
-        <h1 className="font-heading text-2xl text-obsidian-roast mb-2">This is a group order</h1>
-        <p className="text-muted-foreground mb-6">Open it from the group order link you were sent.</p>
+        <h1 className="font-heading text-2xl text-white mb-2">This is a group order</h1>
+        <p className="text-white/75 mb-6">Open it from the group order link you were sent.</p>
         <Link to={`/group-order/${code}`} className="btn-cherry chrome-hover inline-block px-6 py-3 text-sm font-heading">
           Open the group order
         </Link>

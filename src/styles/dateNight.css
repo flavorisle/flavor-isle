@@ -35,8 +35,12 @@
 /* Beats .force-light's own color declaration, whatever order the sheets load. */
 .dn-frame.force-light { color: var(--dn-on-dark); }
 
-/* The page behind the frame is the same dark room, so no tan margin shows. */
+/* The page behind the frame is the same dark room, so no tan margin shows.
+   The body is painted too, so no cream shows past the frame's edges or under
+   a short page — every Date Night surface is dark, edge to edge. */
 .dn-room { background-color: #11151C; }
+
+body:has(.dn-room) { background-color: #11151C; }
 
 @media (min-width: 768px) {
   .dn-frame { font-size: 16px; }
