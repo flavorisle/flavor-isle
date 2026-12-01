@@ -188,7 +188,10 @@ Deno.serve(async (req) => {
     });
 
     let messages = [];
-    for (let attempt = 0; attempt < 40; attempt += 1) {
+    // Keep the whole webhook inside Twilio's 15s request window: 28 polls at
+    // 250ms plus the conversation reads stays under it, so Twilio never times
+    // the webhook out (error 11200) and drops the reply.
+    for (let attempt = 0; attempt < 28; attempt += 1) {
       await new Promise(resolve => setTimeout(resolve, 250));
       const refreshed = await base44.asServiceRole.agents.getConversation(conversationId);
       messages = refreshed.messages || [];
@@ -228,7 +231,12 @@ Deno.serve(async (req) => {
     });
     if (!smsRes.ok) {
       const smsErr = await smsRes.text();
-      throw new Error(`Twilio SMS failed (${smsRes.status}): ${smsErr}`);
+      // Twilio refused the REST send (carrier filter, unsubscribed, quota).
+      // Hand the same reply back as TwiML instead: Twilio delivers the webhook
+      // response through the messaging service, so the customer still gets an
+      // answer instead of silence.
+      console.error(`Twilio SMS send failed (${smsRes.status}): ${smsErr}`);
+      return xmlReply(replyText);
     }
 
     console.log(`Replied to ${from}: ${replyText.substring(0, 100)}`);
@@ -238,8 +246,11 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     console.error('twilioSmsWebhook error:', error.message);
-    return new Response('<?xml version="1.0" encoding="UTF-8"?><Response></Response>', {
-      headers: { 'Content-Type': 'text/xml' },
-    });
+    // A customer who texted us must never get silence. Fall back to a short
+    // TwiML reply (signed requests only — unsigned ones were refused above).
+    return new Response(
+      '<?xml version="1.0" encoding="UTF-8"?><Response><Message>Flavor Isle: we got your text and will get right back to you. Text HELP for help or STOP to cancel.</Message></Response>',
+      { headers: { 'Content-Type': 'text/xml' } },
+    );
   }
 });

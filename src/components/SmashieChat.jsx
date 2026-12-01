@@ -40,6 +40,18 @@ async function fetchBlockedInstruction() {
 
 const SHAKE_KEYWORDS = /shake|milkshake|malt|\/milkshakes/i;
 
+// Smashie shares the secure pay link as plain text. Without this the customer
+// can't tap it in chat, so a chat order never gets paid — linkify the app's own
+// URLs before the markdown render so the pay page opens right from the bubble.
+const APP_URL_RE = /((?:https?:\/\/)?(?:www\.)?flavor-isle\.com\/[^\s)\]]+)/gi;
+
+function linkifyAppUrls(text) {
+  return String(text || '').replace(APP_URL_RE, (match) => {
+    const href = /^https?:\/\//i.test(match) ? match : `https://${match}`;
+    return `[${match}](${href})`;
+  });
+}
+
 const SMASHIE_HEAD = optimizedImageUrl('https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/b05945903_smashiehead.png', 160, 160);
 
 // `embedded` renders the conversation as panel content for the site-wide dock
@@ -187,7 +199,14 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
                       {isUser ?
                     <p>{cleanContent}</p> :
 
-                    <ReactMarkdown className="prose prose-sm max-w-none text-sm [&>p]:mb-1 [&>p:last-child]:mb-0">{cleanContent}</ReactMarkdown>
+                    <ReactMarkdown
+                      className="prose prose-sm max-w-none text-sm [&>p]:mb-1 [&>p:last-child]:mb-0"
+                      components={{
+                        a: ({ node, ...props }) => (
+                          <a {...props} target="_blank" rel="noopener noreferrer" className="underline font-semibold break-all" />
+                        ),
+                      }}
+                    >{linkifyAppUrls(cleanContent)}</ReactMarkdown>
                     }
                     </div>
                     {!isUser && SHAKE_KEYWORDS.test(msg.content) &&
