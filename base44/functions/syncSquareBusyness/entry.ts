@@ -73,17 +73,22 @@ export default async function(req) {
       });
       const data = await res.json().catch(() => null);
 
-      // A failed or malformed page makes the whole pull incomplete: writing what
-      // we have would under-count the hour and drop real orders from the pulses,
-      // so nothing is written and the run reports the failure instead.
-      if (!res.ok || !data || !Array.isArray(data.orders)) {
+      // A failed page makes the whole pull incomplete: writing what we have would
+      // under-count the hour and drop real orders from the pulses, so nothing is
+      // written and the run reports the failure instead.
+      //
+      // Square answers a window with NO orders using a bare `{}` (HTTP 200)
+      // instead of an empty `orders` array, so an empty result is a quiet window,
+      // not a failure — treating it as one failed every run while the store was
+      // closed. Only a non-2xx, an unparseable body, or an `errors` payload aborts.
+      if (!res.ok || !data || (Array.isArray(data.errors) && data.errors.length)) {
         const detail = JSON.stringify((data && (data.errors || data)) || {}).slice(0, 300);
         const message = `Square order search failed (${res.status}): ${detail}`;
         console.error('syncSquareBusyness:', message);
         return Response.json({ error: message }, { status: 502 });
       }
 
-      const orders = data.orders;
+      const orders = Array.isArray(data.orders) ? data.orders : [];
       for (let i = 0; i < orders.length; i++) {
         const o = orders[i];
         if (!o.created_at) continue;
