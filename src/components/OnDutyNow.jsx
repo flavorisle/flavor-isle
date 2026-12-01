@@ -33,7 +33,6 @@ export default function OnDutyNow({ open, variant = 'band' }) {
   if (variant === 'inline') {
     return (
       <div className="flex items-center justify-center gap-2 flex-wrap text-sm text-obsidian-roast">
-        <span className="w-2 h-2 rounded-full bg-green-600" aria-hidden="true" />
         <span className="font-heading uppercase tracking-widest text-[12px] text-midnight-cherry">On the floor now</span>
         <span className="font-semibold">{crew.map((p) => p.first_name).join(' · ')}</span>
       </div>

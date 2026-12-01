@@ -12,7 +12,6 @@ function CrewLine({ names }) {
   if (!names || names.length === 0) return null;
   return (
     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-      <span className="w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0" aria-hidden="true" />
       <p className="font-heading text-[13px] uppercase tracking-widest text-midnight-cherry m-0">
         On the floor right now
       </p>
@@ -228,16 +227,22 @@ export default function LiveStatusBar() {
 
   return (
     <div className="min-w-0 text-obsidian-roast">
-      <CrewLine names={crew} />
       <div className="flex items-end justify-between gap-2">
         <div className="min-w-0 flex-1" aria-live="polite">
           {/* Zero-height icon holders keep font metrics in charge of row spacing. */}
           <div className="site-header-copy items-stretch">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="-ml-14 flex h-0 w-12 flex-shrink-0 items-center justify-center" aria-hidden="true">
                 <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
               </span>
               <p className="site-header-line text-sm font-heading uppercase tracking-wide">{level.level}</p>
+              {/* The crew sits on the level's own line; their names drop to the
+                  line underneath so the header stays two rows tall. */}
+              {crew.length > 0 && (
+                <p className="site-header-line text-[13px] font-heading uppercase tracking-widest text-midnight-cherry">
+                  On the floor right now
+                </p>
+              )}
               <Link
                 to="/what-to-expect"
                 className="site-header-line hidden sm:block text-xs font-body normal-case tracking-normal text-patina-mint hover:text-midnight-cherry transition-colors"
@@ -246,6 +251,9 @@ export default function LiveStatusBar() {
                 What to expect?
               </Link>
             </div>
+            {crew.length > 0 && (
+              <p className="site-header-line text-sm font-semibold">{crew.join(' · ')}</p>
+            )}
             <KitchenStatusDetails flush activeCount={activeCount} wait={wait} loading={loading} />
           </div>
         </div>
