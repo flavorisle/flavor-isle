@@ -9,7 +9,6 @@ import useBusinessHours from '@/hooks/useBusinessHours';
 import { optimizedImageUrl } from '@/lib/utils';
 import { hoursGroups, hoursSummary } from '@/lib/businessHours';
 import useLiveStatus from '@/hooks/useLiveStatus';
-import { pickupQuote } from '@/lib/waitQuote';
 import { getAvailableItems } from '@/lib/menuCache';
 import { priceLine } from '@/lib/menuPriceSamples';
 import PhotoChapter from '@/components/cinematic/PhotoChapter';
@@ -33,7 +32,7 @@ const DRIVE_TIMES = [
 
 export default function MammothCaveDining() {
   const businessHours = useBusinessHours();
-  const { waitMin } = useLiveStatus();
+  const { wait } = useLiveStatus();
   const [priceText, setPriceText] = useState('');
 
   // Today's menu prices, so the answers below quote real numbers.
@@ -45,7 +44,7 @@ export default function MammothCaveDining() {
     return () => { active = false; };
   }, []);
 
-  const pickupQuoteText = pickupQuote(waitMin);
+  const pickupQuoteText = wait || '~14 min';
 
   // Answers for travelers searching "diner near Mammoth Cave". The same list
   // feeds the FAQPage structured data so the markup can't drift from the page.

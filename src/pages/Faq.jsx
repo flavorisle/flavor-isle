@@ -11,7 +11,6 @@ import useBusinessHours from '@/hooks/useBusinessHours';
 import useLiveStatus from '@/hooks/useLiveStatus';
 import { hoursGroups, hoursSummary } from '@/lib/businessHours';
 import { getMenuSetting } from '@/lib/menuSettings';
-import { pickupQuote, deliveryQuote } from '@/lib/waitQuote';
 import { getAvailableItems } from '@/lib/menuCache';
 import { priceLine } from '@/lib/menuPriceSamples';
 
@@ -21,7 +20,7 @@ import { priceLine } from '@/lib/menuPriceSamples';
 // the page shows.
 export default function Faq() {
   const businessHours = useBusinessHours();
-  const { waitMin } = useLiveStatus();
+  const { wait } = useLiveStatus();
   const [storeSetting, setStoreSetting] = useState(null);
   const [priceText, setPriceText] = useState('');
   // Live menu size, so the variety answer quotes what is really on the menu.
@@ -70,8 +69,9 @@ export default function Faq() {
     : 'no delivery fee';
   // Both quote lines come from lib/waitQuote so the FAQ is a range like every
   // other estimate, and a paused delivery service gets no estimate at all.
-  const pickupQuoteText = pickupQuote(waitMin);
-  const deliveryQuoteText = deliveryQuote(waitMin);
+  // One wait truth: the live busyness stage's own timeframe.
+  const pickupQuoteText = wait || '~14 min';
+  const deliveryQuoteText = pickupQuoteText;
   // Issue #297 Part C: a paused delivery answers in the admin's own sentence
   // (Store settings → Delivery), followed by the pickup-only line.
   const deliveryAnswer = deliveryEnabled

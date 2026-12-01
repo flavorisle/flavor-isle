@@ -1,24 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { base44 } from '@/api/base44Client';
 import useLiveStatus from '@/hooks/useLiveStatus';
-import { pickupQuote, deliveryQuote } from '@/lib/waitQuote';
-
-const ACTIVE_STATUSES = ['pending', 'confirmed', 'preparing', 'ready'];
 
 export default function ConversionNudgeBar() {
-  const [activeOrders, setActiveOrders] = useState(null);
   const [index, setIndex] = useState(0);
   const timerRef = useRef(null);
-  const { waitMin, deliveryEnabled } = useLiveStatus();
-
-  useEffect(() => {
-    base44.entities.Order.list('-created_date', 200)
-      .then((data) => {
-        const n = (data || []).filter((o) => ACTIVE_STATUSES.includes(o.status)).length;
-        setActiveOrders(n);
-      })
-      .catch(() => setActiveOrders(null));
-  }, []);
+  // Orders on the grill and the wait both come from the busyness reading, so
+  // this strip can never disagree with the status bar above it.
+  const { wait, activeCount, deliveryEnabled } = useLiveStatus();
+  const activeOrders = activeCount || 0;
+  const waitText = wait || '~14 min';
 
   const messages = [
     activeOrders > 0
@@ -26,8 +16,8 @@ export default function ConversionNudgeBar() {
       : null,
     '⭐ 2nd online order scores 50 bonus Stars → free food awaits',
     deliveryEnabled
-      ? `🚚 Pickup ready in ~${pickupQuote(waitMin)} · Delivery in ~${deliveryQuote(waitMin)}`
-      : `🚚 Pickup ready in ~${pickupQuote(waitMin)}`,
+      ? `🚚 Pickup ready in ${waitText} · Delivery in ${waitText}`
+      : `🚚 Pickup ready in ${waitText}`,
     '❤️ Family-owned in Smiths Grove since 1964',
   ].filter(Boolean);
 

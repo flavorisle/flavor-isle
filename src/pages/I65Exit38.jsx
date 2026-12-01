@@ -18,7 +18,6 @@ import ExploreSections from '@/components/explore/ExploreSections';
 import useLiveStatus from '@/hooks/useLiveStatus';
 import useBusinessHours from '@/hooks/useBusinessHours';
 import { hoursSummary } from '@/lib/businessHours';
-import { pickupQuote } from '@/lib/waitQuote';
 import { getAvailableItems } from '@/lib/menuCache';
 import { priceLine } from '@/lib/menuPriceSamples';
 import TravelerMode from '@/components/travel/TravelerMode';
@@ -36,7 +35,7 @@ const FAVORITES = [
 // store's story, fan favorites, and every stop around Flavor Isle — merged
 // from the old Exit 38 guide, Explore Smiths Grove, and visit-us pages.
 export default function I65Exit38() {
-  const { deliveryEnabled, waitMin } = useLiveStatus();
+  const { deliveryEnabled, wait } = useLiveStatus();
   const businessHours = useBusinessHours();
   const [priceText, setPriceText] = useState('');
 
@@ -49,7 +48,7 @@ export default function I65Exit38() {
     return () => { active = false; };
   }, []);
 
-  const pickupQuoteText = pickupQuote(waitMin);
+  const pickupQuoteText = wait || '~14 min';
   const hoursText = hoursSummary(businessHours);
 
   // Answers for "burgers near Bowling Green KY". The same list feeds the

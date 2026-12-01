@@ -152,9 +152,10 @@ export default function useLiveStatus() {
     minutesUntilOpen,
     openTime: !todayHours.closed && todayHours.open ? formatTime12(todayHours.open) : null,
     level,
-    // One wait number everywhere: the live estimate, never a stage range.
-    wait: data?.estimated_wait || '',
-    waitMin: data?.estimated_wait_min ?? 24,
+    // One wait number everywhere: the busyness stage's own timeframe, so the
+    // header, the order pages and the FAQs can never quote different waits.
+    wait: level?.waitRange || '',
+    waitMin: level?.waitMin ?? 14,
     recovering: data?.recovering ?? false,
     // Orders in progress = orders in the last 10 minutes.
     activeCount: data?.last10 ?? 0,

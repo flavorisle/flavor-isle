@@ -55,8 +55,8 @@ export default function OrderConfirmation() {
       }
     })();
   }, [hostedReturn, cardReturn, orderNumber]);
-  const { waitMin } = useLiveStatus();
-  const prepEstimate = waitMin ? `~${waitMin} min` : '15–25 min for pickup · 35–50 for delivery';
+  const { wait } = useLiveStatus();
+  const prepEstimate = wait || '15–25 min for pickup · 35–50 for delivery';
 
   // Kitchen sync status: 'sent' = order reached Square POS, 'sending' = push
   // still in flight, 'unknown' = can't confirm. The checkout flow awaits the

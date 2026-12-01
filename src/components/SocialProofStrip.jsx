@@ -1,12 +1,11 @@
 import React from 'react';
 import { Star } from 'lucide-react';
 import useLiveStatus from '@/hooks/useLiveStatus';
-import { pickupQuote } from '@/lib/waitQuote';
 
 export default function SocialProofStrip({ tone = 'dark' }) {
   const isLight = tone === 'light';
   const text = isLight ? 'text-white/90' : 'text-obsidian-roast';
-  const { waitMin } = useLiveStatus();
+  const { wait } = useLiveStatus();
 
   // The stars row was removed on purpose: the rating is calculus over a
   // handful of reviews, and it argued with the five-star quote on the same
@@ -15,7 +14,7 @@ export default function SocialProofStrip({ tone = 'dark' }) {
   const CHIPS = [
     { icon: '🍔', label: 'Hand-patted burgers' },
     { icon: '🔥', label: 'Made fresh, never frozen' },
-    { icon: '🚚', label: `Pickup in ${pickupQuote(waitMin)}` },
+    { icon: '🚚', label: `Pickup in ${wait || '~14 min'}` },
   ];
 
   return (

@@ -57,7 +57,6 @@ export default function LiveStatusBar() {
     openTime,
     level,
     wait,
-    waitMin,
     activeCount,
     orderingEnabled,
     minutesUntilClose,
@@ -223,8 +222,8 @@ export default function LiveStatusBar() {
   const baseCta = CTA_BY_LEVEL[level.level] || 'Order Now';
   // Append the live wait estimate (when the kitchen is busy) so the CTA's
   // minute count matches the wait shown next to the level name.
-  const cta = baseCta === 'Order ahead' && waitMin
-    ? `Order ahead — ~${waitMin} min`
+  const cta = baseCta === 'Order ahead' && wait
+    ? `Order ahead — ${wait}`
     : baseCta;
 
   return (

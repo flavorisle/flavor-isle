@@ -28,7 +28,7 @@ const LEVEL_BLURBS = {
 };
 
 export default function BusynessGuide() {
-  const { level, waitMin, isClosed, closingSoon, closeTime, deliveryEnabled } = useLiveStatus();
+  const { level, wait, isClosed, closingSoon, closeTime, deliveryEnabled } = useLiveStatus();
 
   useEffect(() => {
     base44.analytics.track({ eventName: 'busyness_guide_viewed' });
@@ -76,10 +76,10 @@ export default function BusynessGuide() {
                 </p>
               </div>
             </div>
-            {!isClosed && waitMin > 0 && (
+            {!isClosed && wait && (
               <div className="text-right">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Est. wait</p>
-                <p className="font-heading text-xl text-midnight-cherry">~{waitMin} min</p>
+                <p className="font-heading text-xl text-midnight-cherry">{wait}</p>
               </div>
             )}
           </div>

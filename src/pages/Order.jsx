@@ -6,7 +6,6 @@ import { base44 } from '@/api/base44Client';
 import useLiveStatus from '@/hooks/useLiveStatus';
 import useBusinessHours from '@/hooks/useBusinessHours';
 import { DAY_KEYS, formatTime12 } from '@/lib/businessHours';
-import { pickupQuote, deliveryQuote } from '@/lib/waitQuote';
 import OrderLoyaltySection from '@/components/order/OrderLoyaltySection';
 import Seo from '@/components/Seo';
 import OnDutyNow from '@/components/OnDutyNow';
@@ -24,7 +23,7 @@ export default function Order() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const source = params.get('source') || 'google';
-  const { level, waitMin, deliveryEnabled, isClosed, closingSoon, closeTime, preOpen, minutesUntilOpen, openTime } = useLiveStatus();
+  const { level, wait, deliveryEnabled, isClosed, closingSoon, closeTime, preOpen, minutesUntilOpen, openTime } = useLiveStatus();
   const businessHours = useBusinessHours();
 
   // Before the store opens for pickup, show "from {open}" instead of a minute
@@ -44,10 +43,10 @@ export default function Order() {
   }, [source]);
 
   const OPTIONS = [
-    { id: 'pickup', label: 'Pickup', time: openFromLabel || pickupQuote(waitMin), art: ORDER_TYPE_IMAGES.pickup, blurb: 'Grab it hot off the grill.' },
+    { id: 'pickup', label: 'Pickup', time: openFromLabel || wait, art: ORDER_TYPE_IMAGES.pickup, blurb: 'Grab it hot off the grill.' },
     { id: 'dine_in', label: 'Dine-In', time: openFromLabel || 'Seat yourself', art: ORDER_TYPE_IMAGES.dine_in, blurb: 'Pull up a seat and dig in.' },
     // Issue #309: the Delivery card is not rendered while delivery is paused.
-    ...(deliveryEnabled ? [{ id: 'delivery', label: 'Delivery', time: openFromLabel || deliveryQuote(waitMin), art: ORDER_TYPE_IMAGES.delivery, blurb: 'We bring it to your door.' }] : []),
+    ...(deliveryEnabled ? [{ id: 'delivery', label: 'Delivery', time: openFromLabel || wait, art: ORDER_TYPE_IMAGES.delivery, blurb: 'We bring it to your door.' }] : []),
   ];
 
   const start = (type) => {
@@ -86,8 +85,8 @@ export default function Order() {
             <Clock size={14} />
             {isClosed ? 'Closed right now' : (level?.level || 'Open')}
           </span>
-          {!isClosed && waitMin > 0 && (
-            <span className="text-sm text-muted-foreground">~{waitMin} min wait</span>
+          {!isClosed && wait && (
+            <span className="text-sm text-muted-foreground">{wait} wait</span>
           )}
           {closingSoon && closeTime && (
             <span className="text-sm font-semibold text-midnight-cherry">Closing soon · {closeTime}</span>
@@ -136,7 +135,7 @@ export default function Order() {
               ? "We're closed right now — see our hours and busy times."
               : preOpen
                 ? `Opening in ${minutesUntilOpen} min${openTime ? ` (${openTime})` : ''} — order ahead and we'll start cooking as soon as the grill's on.`
-                : `Current wait: ~${waitMin || 20} min · ${level?.level || 'Running Smooth'}. Tap to see today's busy times and plan ahead.`}
+                : `Current wait: ${wait || '~14 min'} · ${level?.level || 'Running Smooth'}. Tap to see today's busy times and plan ahead.`}
           </p>
         </Link>
 

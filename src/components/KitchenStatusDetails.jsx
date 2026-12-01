@@ -14,7 +14,7 @@ export default function KitchenStatusDetails({ activeCount, wait, loading, flush
   const flame = <Flame size={14} className="flex-shrink-0 text-smashie-yellow" aria-hidden="true" />;
   const detail = loading ? <span>Checking the grill…</span> : (
     <>
-      <span>{`${orders} order${orders === 1 ? '' : 's'} in progress`}</span>
+      <span>{`${orders} order${orders === 1 ? '' : 's'} on the grill`}</span>
       {waitLabel && (
         <>
           <span className={flush ? 'mx-2' : undefined} aria-hidden="true">·</span>
