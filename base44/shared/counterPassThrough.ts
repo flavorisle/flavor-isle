@@ -62,7 +62,7 @@ export function passThroughResponse() {
   const digits = String(raw).replace(/\D/g, '');
   const counter = digits.length === 10 ? `+1${digits}` : `+${digits}`;
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeout="180">${counter}</Dial></Response>`,
+    `<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeout="180" answerOnBridge="true">${counter}</Dial></Response>`,
     { headers: { 'Content-Type': 'text/xml' } },
   );
 }

@@ -22,6 +22,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { validTwilioSignature } from '../../shared/twilioSmsSignature.ts';
 import { isInternalCaller } from '../../shared/internalRelay.ts';
+import { passThroughResponse } from '../../shared/counterPassThrough.ts';
 
 const HOLD_WINDOW_SECONDS = 180;
 const HOLD_MUSIC_URL = 'https://flavor-isle.com/hold-music.mp3';
@@ -63,10 +64,19 @@ export default async function (req: Request) {
   try {
     const base44 = createClientFromRequest(req);
 
-    const params = new URLSearchParams(await req.text());
+    const body = await req.text();
+    const params = req.headers.get('content-type')?.includes('application/json')
+      ? new URLSearchParams(JSON.parse(body || '{}'))
+      : new URLSearchParams(body);
     const url = new URL(req.url);
     const mode = readParam(url, params, 'mode');
     const action = readParam(url, params, 'action');
+
+    // Pass-through REFERs use a separate SIP user on this same counter domain.
+    // Ring directly, without the normal transfer's music or press-1 screen.
+    if (!mode && !action && /^sips?:counter-pass-through@/i.test(params.get('To') || '')) {
+      return passThroughResponse();
+    }
 
     // ── Hold music while the counter rings ──
     if (mode === 'hold') {

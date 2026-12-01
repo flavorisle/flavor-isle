@@ -22,7 +22,8 @@ import { getPhoneStoreStatus, getUnifiedStoreState, getPhysicalStoreStatus } fro
 import { getLiveBusyness } from '../../shared/liveBusyness.ts';
 import { lookupCustomerByPhone } from '../../shared/squareCustomer.ts';
 import { verifyOpenAIWebhookSignature } from '../../shared/openaiWebhookSignature.ts';
-import { acceptLiveSession, rejectLiveSession, referLiveSession } from '../../shared/openaiLiveApi.ts';
+import { acceptLiveSession, rejectLiveSession } from '../../shared/openaiLiveApi.ts';
+import { silentCounterHandoff } from '../../shared/silentCounterHandoff.ts';
 import { closeAbandonedVoiceCalls } from '../../shared/smashieLiveSession.ts';
 import {
   VOICE_INSTRUCTIONS,
@@ -156,28 +157,48 @@ export default async function (req) {
       console.error('Blocked-contact lookup failed, answering anyway:', e.message);
       return null;
     });
-    // Issue #93 (C1): counter pass-through, checked in this exact order —
-    // (1) the block lookup above always wins, so a number on BOTH lists stays
-    // blocked; (2) pass-through applies only while the store is OPEN, so a
-    // closed store runs the normal closed flow below. A listed caller is never
-    // handed to Smashie's model: the session is accepted and handed to the
-    // counter below, and if that hand-off fails the call falls through to a
-    // normal Smashie call — a caller is never dropped.
-    // The gate is the physical doors, not online ordering: a paused online menu
-    // must never stop a listed number ringing the counter.
+    // The live SIP trunk bypasses the Twilio voice router. Handle listed
+    // callers here, on the route their calls actually take, without ever
+    // launching Smashie's conversation as a fallback.
     const counterPassThrough = !block && doorsOpen.open && callerPhone
       ? await isPassThrough(base44, callerPhone)
       : false;
     const counterTarget = resolveCounterTarget(settings);
-    // Pass-through callers ring the counter even when Smashie's phone answering
-    // is switched off. Everyone else keeps the existing off behavior.
-    if (!settings.voice_ordering_enabled && !(counterPassThrough && counterTarget)) {
-      await rejectLiveSession(sessionId, apiKey, 486);
-      console.log(`Rejected call ${sessionId} — voice answering off and caller is not a counter pass-through.`);
-      return Response.json({ rejected: 'voice answering disabled' });
-    }
     if (counterPassThrough) {
-      console.log(`Counter pass-through caller ${callerPhone}${counterTarget ? '' : ' — no counter routing address configured'}`);
+      if (!counterTarget) {
+        await rejectLiveSession(sessionId, apiKey, 503);
+        console.error(`Counter pass-through unavailable for ${callerPhone}: no counter SIP destination.`);
+        return Response.json({ rejected: 'counter destination unavailable' });
+      }
+      const handoff = await silentCounterHandoff({ sessionId, apiKey, target: counterTarget, model: LIVE_MODEL, voice: VOICE });
+      const timestamp = new Date().toISOString();
+      await base44.asServiceRole.entities.SmsConversation.create({
+        phone_number: callerPhone,
+        conversation_id: sessionId,
+        call_sid: sessionId,
+        channel: 'voice',
+        call_direction: 'inbound',
+        call_started_at: timestamp,
+        last_message_at: timestamp,
+        message_count: 0,
+        // The assistant no longer owns this call. In particular, the watchdog
+        // must never reattach Smashie after the counter handoff.
+        status: 'completed',
+        call_status: handoff.ok ? 'completed' : 'failed',
+        needs_reattach: false,
+        description: handoff.ok ? 'Direct counter pass-through, no Smashie conversation.' : 'Counter pass-through failed; Smashie was not started.',
+        transcript: [],
+        tool_log: handoff.attempts,
+        customer_name: customer?.name || undefined,
+        square_customer_id: customer?.id || undefined,
+        customer_email: customer?.email || undefined,
+      });
+      console.log(`Counter pass-through ${callerPhone}: ${handoff.ok ? 'accepted' : `failed (${handoff.status}): ${handoff.body}`}`);
+      return Response.json({ accepted: handoff.ok, pass_through: true, session_id: sessionId });
+    }
+    if (!settings.voice_ordering_enabled) {
+      await rejectLiveSession(sessionId, apiKey, 486);
+      return Response.json({ rejected: 'voice answering disabled' });
     }
 
     const context = buildCallContext({ storeStatus, storeState, cashEnabled: phoneCashEnabled(settings), cashOnly: phoneCashOrdersOnly(settings), ordersEnabled: abilityEnabled(settings, 'orders'), busyness, callerPhone, customer, blockedContact: block, ownerPhones: settings.owner_phones || [] });
@@ -187,14 +208,10 @@ export default async function (req) {
       return !ability || abilityEnabled(settings, ability);
     });
 
-    // A pass-through caller is handed to the counter the instant the session is
-    // accepted, so the model must not speak at all — no greeting, no hello.
-    const silentHandoff = counterPassThrough && counterTarget;
-
     const accepted = await acceptLiveSession(sessionId, apiKey, {
       type: 'live',
       model: LIVE_MODEL,
-      instructions: `${silentHandoff ? 'SILENT HANDOFF: Do not speak. Say nothing at all until the caller speaks. This call is being connected to the counter right now.\n\n' : ''}${VOICE_INSTRUCTIONS}\n\n${context}\n\n${smashieAdminContext(settings)}\n\nWhen OPEN use this introduction after the welcome, without saying your name: ${phoneIntro(settings)}`,
+      instructions: `${VOICE_INSTRUCTIONS}\n\n${context}\n\n${smashieAdminContext(settings)}\n\nWhen OPEN use this introduction after the welcome, without saying your name: ${phoneIntro(settings)}`,
       audio: { output: { voice: VOICE } },
       delegation: {
         type: 'responses',
@@ -215,35 +232,6 @@ export default async function (req) {
       return Response.json({ error: 'Accept failed', status: accepted.status, detail: accepted.body }, { status: 502 });
     }
 
-    // Issue #93 (C1): the pass-through hand-off. The session is accepted above
-    // (so the call is never rejected), then immediately REFERred to the counter
-    // — no Smashie conversation, no greeting, no model turn. If the REFER fails,
-    // the code below continues as a normal Smashie call so the caller is never
-    // dropped. The call record carries a `counter pass-through` note so the
-    // Phone Log shows the route.
-    if (counterPassThrough && counterTarget) {
-      const refer = await referLiveSession(sessionId, apiKey, counterTarget);
-      console.log(`Counter pass-through refer for ${callerPhone}: ${refer.ok ? 'accepted' : `failed (${refer.status})`}`);
-      if (refer.ok) {
-        await base44.asServiceRole.entities.SmsConversation.create({
-          phone_number: callerPhone,
-          conversation_id: sessionId,
-          call_sid: sessionId,
-          channel: 'voice',
-          call_direction: 'inbound',
-          call_started_at: new Date().toISOString(),
-          last_message_at: new Date().toISOString(),
-          message_count: 0,
-          status: 'active',
-          transcript: [],
-          tool_log: [{ at: new Date().toISOString(), name: 'counter_pass_through', ok: true, detail: `counter pass-through — REFER ${counterTarget}` }],
-          customer_name: customer?.name || undefined,
-          square_customer_id: customer?.id || undefined,
-          customer_email: customer?.email || undefined,
-        });
-        return Response.json({ accepted: true, pass_through: true, session_id: sessionId });
-      }
-    }
 
     // Housekeeping before the call starts: a call whose app connection died
     // never reports a close, and those records would stay "active" forever.
