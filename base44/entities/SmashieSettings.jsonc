@@ -16,13 +16,29 @@
       "default": "",
       "description": "Editable open-hours phone introduction after Smashie's name and current busyness. Leave blank for the standard introduction."
     },
+    "phone_orders_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Independent phone order-taking switch. False blocks Smashie from taking any order on a call, including cash, without disabling phone answers, questions, messages or transfers."
+    },
+    "text_orders_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Independent SMS text order-taking switch. Does not change phone ordering, website chat ordering, SMS replies or order-status notifications."
+    },
+    "chat_orders_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Independent website-chat order-taking switch. Does not change text or phone ordering or disable chat questions."
+    },
     "capabilities": {
       "type": "object",
-      "description": "Per-ability phone controls. Missing keys default to enabled.",
+      "description": "Per-ability phone controls. Order-taking is controlled separately by phone_orders_enabled, text_orders_enabled and chat_orders_enabled.",
       "properties": {
         "orders": {
           "type": "boolean",
-          "default": true
+          "default": false,
+          "description": "Legacy phone order flag retained for compatibility. The channel-specific order switches are authoritative."
         },
         "menu": {
           "type": "boolean",
@@ -90,17 +106,17 @@
     "voice_ordering_enabled": {
       "type": "boolean",
       "default": true,
-      "description": "When true, inbound voice calls are handled by the Smashie AI voice agent. Subordinate to MenuSetting.ordering_enabled: when that master switch is off, the phone cannot take orders regardless of this toggle."
+      "description": "Answer inbound phone calls with Smashie. This controls call answering only; phone_orders_enabled separately controls whether Smashie can take an order on a call."
     },
     "phone_cash_enabled": {
       "type": "boolean",
       "default": true,
-      "description": "When false, Smashie does not take cash-on-pickup phone orders: the phone context says cash is not accepted, the intro offers the card link or the counter only, and logPhoneOrder refuses cash_on_pickup server-side."
+      "description": "When false, Smashie does not take cash-on-pickup phone orders: the phone context says cash is not accepted, the intro offers the card link or the counter only, and logPhoneOrder refuses cash_on_pickup server-side. Has no effect while phone_orders_enabled is false."
     },
     "phone_cash_orders_only": {
       "type": "boolean",
       "default": false,
-      "description": "Issue #120 cash-only phone mode. When true the phone keeps taking cash pickup orders even while MenuSetting.ordering_enabled is off (the website stays closed): Smashie offers cash pickup only, sends no card link, takes no delivery or dine-in, points card callers to the counter, and logPhoneOrder refuses card orders server-side."
+      "description": "Issue #120 cash-only phone mode. When phone_orders_enabled is true, the phone can take cash pickup orders even while MenuSetting.ordering_enabled is off. Never overrides phone_orders_enabled and never changes text or chat ordering."
     },
     "phone_payment_provider": {
       "type": "string",

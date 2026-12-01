@@ -402,7 +402,7 @@ export default async function(req) {
       const priorAssistantCount = (conversation.messages || []).filter(m => m.role === 'assistant').length;
       await base44.asServiceRole.agents.addMessage(conversation, {
         role: 'user',
-        content: `${statusContext}\n${smashieAdminContext(settings)}\nCaller said: ${speechResult}`,
+        content: `${statusContext}\nCHANNEL: inbound phone call. order_channel: phone. conversation_id: ${conversationId}. call_sid: ${callSid}. Pass these exact identifiers to logPhoneOrder only if phone ordering is enabled.\n${smashieAdminContext(settings)}\nCaller said: ${speechResult}`,
       });
 
       let messages = conversation.messages || [];

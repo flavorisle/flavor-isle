@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { getSmashieSettings } from '../../shared/smashieSettings.ts';
+import { smashieOrderingContext } from '../../shared/smashieOrdering.ts';
 import { getPhoneStoreStatus } from '../../shared/storeState.ts';
 import { findBlock, blockedCallerInstruction } from '../../shared/blockedContacts.ts';
 import { validTwilioSignature } from '../../shared/twilioSmsSignature.ts';
@@ -15,7 +16,7 @@ import {
 // token. If TWILIO_AUTH_TOKEN falls behind a rotation, every text is rejected
 // as unsigned (403) and the customer gets silence — that is exactly what
 // happened after the Nov 29 2026 rotation. Keep the secret in step with Twilio.
-Deno.serve(async (req) => {
+export default async function(req) {
   try {
     const twilioAuthToken = Deno.env.get('TWILIO_AUTH_TOKEN');
     const twilioAccountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
     }
 
     // Look up existing SMS conversation for this phone number
-    const existing = await base44.asServiceRole.entities.SmsConversation.filter({ phone_number: from });
+    const existing = await base44.asServiceRole.entities.SmsConversation.filter({ phone_number: from, channel: 'sms' }, '-created_date', 1);
     let smsRecord = existing[0] || null;
     let conversation;
 
@@ -179,7 +180,7 @@ Deno.serve(async (req) => {
     // ask us to pass a note to management — it stays in this thread for the crew.
     const block = await findBlock(base44, { phone: from });
     const blockedLine = block ? `\n${blockedCallerInstruction({ channel: 'sms', reason: block.reason })}` : '';
-    const smsContext = `[[CTX]]${statusLine}\n${channelLine}${blockedLine}[[/CTX]]\n`;
+    const smsContext = `[[CTX]]${statusLine}\n${channelLine}\nconversation_id: ${smsRecord.conversation_id}\n${smashieOrderingContext(settings, 'sms')}${blockedLine}[[/CTX]]\n`;
 
     // Smashie's reply lands on the conversation asynchronously, so wait for it
     // the same way the voice webhook does (up to 10s). Reading the conversation
@@ -275,4 +276,4 @@ Deno.serve(async (req) => {
       { headers: { 'Content-Type': 'text/xml' } },
     );
   }
-});
+}

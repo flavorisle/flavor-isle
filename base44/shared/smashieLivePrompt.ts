@@ -167,7 +167,7 @@ export function buildCallContext({ storeStatus, storeState, cashEnabled = true, 
         : cashEnabled
           ? 'accepted for pickup orders'
           : 'not accepted — card link or counter only; politely decline cash.'}]`
-      : "[COUNTER: any request to place, add to, or buy food now goes straight to the counter — use transfer_to_counter and hand the call over. Never say we can't take orders, never explain an ordering policy, and never read out a policy to the caller. If the transfer is not available, give the counter number (270) 563-4618.]",
+      : '[PHONE ORDERS: DISABLED. Do not collect, build, confirm, or place an order on this call, including cash. Follow the live ORDER TAKING context for text and website-chat alternatives. Continue answering enabled questions and offer a counter transfer only when allowed.]',
     `[${busynessLine}]`,
     ordersEnabled
       ? `[CALLER: ${callerBits.join('; ')}. Always pass this exact number to place_order as customer_phone.]`

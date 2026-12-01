@@ -1,5 +1,6 @@
 import { createPhonePaymentLink } from '../../shared/phonePaymentLink.ts';
 import { getSmashieSettings, phoneCashEnabled, phonePaymentProvider } from '../../shared/smashieSettings.ts';
+import { smashieOrdersEnabled, smashieOrderingContext, resolveSmashieOrderChannel } from '../../shared/smashieOrdering.ts';
 import { getMenuSettingRecord } from '../../shared/storeState.ts';
 import { PHONE_ORDER_SOURCE, phoneOrderTotals } from '../../shared/phoneOrderPricing.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
@@ -17,42 +18,7 @@ import { analyzeEmail } from '../../shared/emailValidation.ts';
 // processor or SMS gateway falls through to the manual-pay reply with the total.
 const PAY_LINK_SETUP_MS = 6000;
 
-// Recent inbound conversations with a phone number. Those records are written
-// only by the Twilio/OpenAI inbound webhooks, which verify their own signatures,
-// so a matching row is evidence that the number really did call or text us.
-const CALL_SESSION_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-// A conversation counts as live when it was opened OR last used inside the
-// window: a text thread can stay on one record for a while, so looking only at
-// when it was first created would miss a caller we are still talking to.
-async function recentConversations(base44, phoneDigits) {
-  if (!phoneDigits || phoneDigits.length < 10) return [];
-  const since = new Date(Date.now() - CALL_SESSION_WINDOW_MS).toISOString();
-  const [byOpened, byLastUsed] = await Promise.all([
-    base44.asServiceRole.entities.SmsConversation
-      .filter({ created_date: { $gte: since } }, '-created_date', 100)
-      .catch((e) => {
-        console.error('Call-session lookup (opened) failed:', e.message);
-        return [];
-      }),
-    base44.asServiceRole.entities.SmsConversation
-      .filter({ last_message_at: { $gte: since } }, '-last_message_at', 100)
-      .catch((e) => {
-        console.error('Call-session lookup (last used) failed:', e.message);
-        return [];
-      }),
-  ]);
-  const target = phoneDigits.slice(-10);
-  const seen = new Set();
-  return [...(byOpened || []), ...(byLastUsed || [])].filter((r) => {
-    if (String(r.phone_number || '').replace(/\D/g, '').slice(-10) !== target) return false;
-    if (seen.has(r.id)) return false;
-    seen.add(r.id);
-    return true;
-  });
-}
-
-// Phone / website-chat order intake for Smashie. Saves the order, sets up the
+// Phone / text / website-chat order intake for Smashie. Saves the order, sets up the
 // payment server-side, then TEXTS the customer a short link to our own
 // flavor-isle.com/pay page (and emails the same link whenever we have an
 // address). The customer pays on our site and never sees a processor URL.
@@ -66,8 +32,8 @@ export default async function(req) {
   let logPhone = 'unknown';
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.json();
-    const { customer_name, customer_phone, customer_email, items, order_type, delivery_address, special_instructions, total, payment_method = 'card' } = body;
+    const body = await req.json().catch(() => ({}));
+    const { customer_name, customer_phone, customer_email, items, order_type, delivery_address, special_instructions, total, payment_method = 'card', order_channel, conversation_id, call_sid } = body;
     if (customer_phone) logPhone = String(customer_phone);
     if (!['card', 'cash_on_pickup'].includes(payment_method)) return Response.json({ error: 'Choose card or cash_on_pickup.' }, { status: 400 });
     const cashPickup = payment_method === 'cash_on_pickup';
@@ -77,11 +43,26 @@ export default async function(req) {
     // link can be created by either processor. Both are enforced HERE too, so a
     // caller who insists cannot get something the settings page says is off.
     const smashieSettings = await getSmashieSettings(base44);
+    if (body.order_channel && !smashieOrdersEnabled(smashieSettings, body.order_channel)) {
+      return Response.json({ error: smashieOrderingContext(smashieSettings, body.order_channel) }, { status: 403 });
+    }
+    const relayAuthorized = isInternalCaller(req, body);
+    const channelEvidence = await resolveSmashieOrderChannel(base44, body, relayAuthorized);
+    if (!channelEvidence) {
+      return Response.json({ error: 'A verified conversation_id is required. Use the exact identifier from the current channel context; no order was created.' }, { status: 400 });
+    }
+    const orderChannel = channelEvidence.channel;
+    if (!smashieOrdersEnabled(smashieSettings, orderChannel)) {
+      return Response.json({ error: smashieOrderingContext(smashieSettings, orderChannel) }, { status: 403 });
+    }
+    if (body.order_channel && body.order_channel !== orderChannel) {
+      return Response.json({ error: 'The requested channel does not match this conversation. No order was created.' }, { status: 403 });
+    }
     if (cashPickup && !phoneCashEnabled(smashieSettings)) {
       return Response.json({ error: 'Cash orders are paused right now. Offer the secure card payment link or the counter.' }, { status: 400 });
     }
     // Cash-only phone mode: no card links while the owner has switched it on.
-    if (!cashPickup && smashieSettings.phone_cash_orders_only === true) {
+    if (orderChannel === 'phone' && !cashPickup && smashieSettings.phone_cash_orders_only === true) {
       return Response.json({ error: 'Cash only on the phone right now — offer the counter at (270) 563-4618 for card payment.' }, { status: 400 });
     }
     const paymentProvider = phonePaymentProvider(smashieSettings);
@@ -91,6 +72,9 @@ export default async function(req) {
     // when one is given it is validated and used exactly as before.
     const phoneDigits = String(customer_phone || '').replace(/\D/g, '');
     const hasPhone = phoneDigits.length >= 10;
+    if (orderChannel !== 'chat' && (!hasPhone || String(channelEvidence.phone || '').replace(/\D/g, '').slice(-10) !== phoneDigits.slice(-10))) {
+      return Response.json({ error: 'Use the phone number verified for this call or text conversation. No order was created.' }, { status: 403 });
+    }
     if (phoneDigits.length > 0 && !hasPhone) {
       return Response.json({ error: 'That phone number is incomplete. Ask for a 10-digit number, or leave it out in website chat and share the payment link in the chat.' }, { status: 400 });
     }
@@ -137,10 +121,8 @@ export default async function(req) {
     // pipeline each write their conversation record when the call starts, so every
     // real caller has one. Website chat has no inbound phone session: there the
     // order is still saved and the link is returned to share in the chat instead.
-    const relayAuthorized = isInternalCaller(req, body);
-    const sessions = await recentConversations(base44, phoneDigits);
-    const phoneSession = relayAuthorized || sessions.length > 0;
-    const voiceSession = relayAuthorized || sessions.some((c) => c.channel === 'voice');
+    const phoneSession = orderChannel === 'sms' || orderChannel === 'phone';
+    const voiceSession = orderChannel === 'phone';
 
     // Cash at pickup is arranged on a phone call — the crew hands over food against
     // cash — so it requires a real voice call from this number. Without that check

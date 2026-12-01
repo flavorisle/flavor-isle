@@ -35,6 +35,7 @@ async function placeOrder(base44, args, callerPhone, sessionId) {
     // The call id travels with the order so a handover that briefly puts two
     // workers on the same call can never turn one order into two.
     call_sid: sessionId,
+    order_channel: 'phone',
     customer_name: args.customer_name,
     customer_phone: args.customer_phone || callerPhone,
     customer_email: args.customer_email || undefined,

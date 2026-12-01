@@ -1,7 +1,6 @@
 import React from 'react';
 
 export const ABILITIES = [
-  ['orders', 'Take orders', 'Pickup, delivery and dine-in orders with a secure payment link'],
   ['menu', 'Menu questions', 'Live menu, prices and recommendations'],
   ['hours', 'Store hours', 'Current opening information'],
   ['wait', 'Current wait', 'Live busyness and wait estimates'],
@@ -14,7 +13,7 @@ export const ABILITIES = [
 export default function SmashieAbilities({ value = {}, onChange }) {
   return <section className="card-diner p-5 space-y-2">
     <h3 className="font-heading text-obsidian-roast">What Smashie can do</h3>
-    <p className="text-sm text-muted-foreground">Switch phone abilities on or off. Store closures still override these settings.</p>
+    <p className="text-sm text-muted-foreground">Switch other phone abilities on or off. Order-taking has separate text, chat, and phone switches above.</p>
     {ABILITIES.map(([key, name, description]) => <div key={key} className="flex items-center justify-between gap-3 py-2 border-t border-border">
       <div><p className="font-heading text-sm text-obsidian-roast">{name}</p><p className="text-xs text-muted-foreground">{description}</p></div>
       <button type="button" role="switch" aria-label={name} aria-checked={value[key] !== false}

@@ -5,6 +5,7 @@ import SmashieAbilities from './SmashieAbilities';
 import SmashieKnowledge, { INITIAL_TOPICS } from './SmashieKnowledge';
 import SmashieToolInventory from './SmashieToolInventory';
 import SmashieStoreMirror from './SmashieStoreMirror';
+import SmashieOrderChannels from '@/components/admin/SmashieOrderChannels';
 
 // The one live SmashieSettings record. Reads and writes are pinned to it, and
 // this panel never creates a second record.
@@ -40,13 +41,16 @@ export default function SmashieSettingsPanel() {
         ? [pinned]
         : ((await base44.entities.SmashieSettings.list({ limit: 1 }))?.items || []);
       if (all && all.length > 0) {
-        setSettings({ ...all[0], knowledge_topics: all[0].knowledge_topics ?? INITIAL_TOPICS });
+        setSettings({ phone_orders_enabled: false, text_orders_enabled: true, chat_orders_enabled: true, ...all[0], knowledge_topics: all[0].knowledge_topics ?? INITIAL_TOPICS });
       } else {
         setSettings({
           greeting: "Hey there, welcome to Flavor Isle! This is Smashie. What can I get started for you today?",
           sms_status_updates_enabled: true,
           sms_auto_reply_enabled: true,
           voice_ordering_enabled: true,
+          phone_orders_enabled: false,
+          text_orders_enabled: true,
+          chat_orders_enabled: true,
           phone_cash_enabled: true,
           phone_cash_orders_only: false,
           phone_payment_provider: 'wix',
@@ -86,6 +90,9 @@ export default function SmashieSettingsPanel() {
         sms_status_updates_enabled: settings.sms_status_updates_enabled,
         sms_auto_reply_enabled: settings.sms_auto_reply_enabled,
         voice_ordering_enabled: settings.voice_ordering_enabled,
+        phone_orders_enabled: settings.phone_orders_enabled === true,
+        text_orders_enabled: settings.text_orders_enabled !== false,
+        chat_orders_enabled: settings.chat_orders_enabled !== false,
         phone_cash_enabled: settings.phone_cash_enabled !== false,
         phone_cash_orders_only: settings.phone_cash_orders_only === true,
         phone_payment_provider: 'wix',
@@ -99,7 +106,7 @@ export default function SmashieSettingsPanel() {
         sip_transfer_target: settings.sip_transfer_target,
         owner_phones: parseOwnerPhones(ownerPhonesText),
         phone_intro: settings.phone_intro || '',
-        capabilities: settings.capabilities || {},
+        capabilities: { ...settings.capabilities, orders: settings.phone_orders_enabled === true },
         knowledge_topics: settings.knowledge_topics || [],
       });
       setSaved(true);
@@ -120,6 +127,7 @@ export default function SmashieSettingsPanel() {
   return (
     <div className="space-y-6">
       <SmashieStoreMirror />
+      <SmashieOrderChannels settings={settings} onChange={update} />
 
       {/* Greeting */}
       <div className="card-diner p-5">
@@ -164,14 +172,14 @@ export default function SmashieSettingsPanel() {
           onChange={v => update('sms_auto_reply_enabled', v)}
         />
         <Toggle
-          label="Voice Call Ordering"
-          description="Let Smashie answer inbound phone calls and take orders by voice. Subordinate to All ordering in Store Settings — when that master switch is off, the phone cannot take orders regardless of this toggle."
+          label="Answer phone calls"
+          description="Let Smashie answer calls for questions, messages, and transfers. Taking an order is controlled separately by the Phone orders switch above."
           checked={settings.voice_ordering_enabled}
           onChange={v => update('voice_ordering_enabled', v)}
         />
         <Toggle
           label="Cash-Only Phone Orders"
-          description="Phone takes cash pickup orders only — even while website ordering is switched off. No card links, delivery, or dine-in on the phone."
+          description="Applies only when Phone orders is on. Never overrides Phone orders being off, and never changes text or chat ordering."
           checked={settings.phone_cash_orders_only === true}
           onChange={v => update('phone_cash_orders_only', v)}
         />
@@ -283,7 +291,7 @@ export default function SmashieSettingsPanel() {
           {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
           {saving ? 'Saving…' : saved ? 'Saved!' : 'Save Settings'}
         </button>
-        {saved && <span className="text-sm text-patina-mint font-heading">Changes are live on phone calls.</span>}
+        {saved && <span role="status" className="text-sm text-foreground font-heading">Text, chat, and phone settings saved.</span>}
         {error && <span role="alert" className="text-sm text-destructive">{error}</span>}
       </div>
     </div>

@@ -10,20 +10,18 @@ import { optimizedImageUrl } from '@/lib/utils';
 // Build the same STORE STATUS / BUSYNESS context the phone + SMS webhooks
 // attach, so web-chat Smashie never guesses whether the store is open.
 // Wrapped in [[CTX]]…[[/CTX]] and stripped before rendering the user's bubble.
-async function buildStatusContext() {
-  try {
-    const s = await fetchBusyness();
-    if (!s) return '';
-    const closed = s.busyness_level === 'Closed';
-    const status = closed
-      ? `STORE STATUS: CLOSED${s.closure_message ? ` — ${s.closure_message}` : ''}`
-      : `STORE STATUS: OPEN`;
-    const busy = closed ? '' : `\nBUSYNESS: ${s.busyness_level}${s.estimated_wait ? ` (current wait ${s.estimated_wait})` : ''}`;
-    const channel = `\nCHANNEL: website chat — counter transfers are NOT possible here. Never offer to transfer to the counter and never use the [[TRANSFER]] token; instead suggest calling (270) 563-4618 or leaving a message for management.`;
-    return `[[CTX]]${status}${busy}${channel}[[/CTX]]\n`;
-  } catch {
-    return '';
-  }
+async function buildStatusContext(conversationId) {
+  const [s, orderingResponse] = await Promise.all([
+    fetchBusyness(),
+    base44.functions.invoke('getSmashieOrderingSettings', {}),
+  ]);
+  const closed = s?.busyness_level === 'Closed';
+  const status = !s ? 'STORE STATUS: UNKNOWN. Do not place an order until the status can be verified.' : closed
+    ? `STORE STATUS: CLOSED${s.closure_message ? ` — ${s.closure_message}` : ''}`
+    : 'STORE STATUS: OPEN';
+  const busy = closed || !s ? '' : `\nBUSYNESS: ${s.busyness_level}${s.estimated_wait ? ` (current wait ${s.estimated_wait})` : ''}`;
+  const channel = '\nCHANNEL: website chat. order_channel: chat. Counter transfers are not possible here. Never use [[TRANSFER]].';
+  return `[[CTX]]${status}${busy}${channel}\nconversation_id: ${conversationId}\n${orderingResponse.data.chat_instruction}[[/CTX]]\n`;
 }
 
 // Website chat has no caller ID, so a blocked customer is only catchable by the
@@ -118,7 +116,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
     if (!conversation) {
       const conv = await base44.agents.createConversation({
         agent_name: 'smashie',
-        metadata: { name: 'Smashie Chat' }
+        metadata: { name: 'Smashie Chat', channel: 'chat' }
       });
       setConversation(conv);
       setMessages(conv.messages || []);
@@ -143,7 +141,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
       if (!conv) {
         conv = await base44.agents.createConversation({
           agent_name: 'smashie',
-          metadata: { name: 'Smashie Chat' }
+          metadata: { name: 'Smashie Chat', channel: 'chat' }
         });
         setConversation(conv);
         setBlockedInstruction(await fetchBlockedInstruction());
@@ -152,7 +150,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
           setSending(false);
         });
       }
-      const ctx = await buildStatusContext();
+      const ctx = await buildStatusContext(conv.id);
       const blockedCtx = blockedInstruction ? `[[CTX]]${blockedInstruction}[[/CTX]]\n` : '';
       await base44.agents.addMessage(conv, { role: 'user', content: `${ctx}${blockedCtx}${msg}` });
     } catch (e) {
@@ -216,7 +214,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
           <div className="text-center py-8">
                 <img src={SMASHIE_HEAD} alt="Smashie" className="w-16 h-16 object-cover rounded-full mx-auto mb-3" />
                 <p className="font-heading text-obsidian-roast mb-1">Hey there, I'm Smashie!</p>
-                <p className="text-sm text-muted-foreground">Ask me about the menu, place a phone order, or just say hi!</p>
+                <p className="text-sm text-muted-foreground">Ask me about the menu, ordering options, or just say hi!</p>
                 <div className="mt-4 flex flex-wrap gap-2 justify-center">
                   {["What's good today?", "Build a shake 🥤", "Take my order", "What are your hours?"].map((q) =>
               <button

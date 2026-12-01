@@ -104,11 +104,11 @@ test('the cash-only introduction is present and promises cash only', () => {
 test('cash-only mode overrides every other introduction', () => {
   // An admin-saved custom intro mentions the card link, so the mode wins.
   assert.equal(
-    phoneIntro({ phone_cash_orders_only: true, phone_intro: 'Custom greeting that offers a card link' }),
+    phoneIntro({ phone_orders_enabled: true, phone_cash_orders_only: true, phone_intro: 'Custom greeting that offers a card link' }),
     CASH_ONLY_PHONE_INTRO
   );
   // Mode off: the existing introductions are untouched.
-  assert.equal(phoneIntro({ phone_intro: 'Custom greeting' }), 'Custom greeting');
-  assert.equal(phoneIntro({}), OPEN_PHONE_INTRO);
-  assert.equal(phoneIntro({ phone_cash_enabled: false }), CASH_OFF_PHONE_INTRO);
+  assert.equal(phoneIntro({ phone_orders_enabled: true, phone_intro: 'Custom greeting' }), 'Custom greeting');
+  assert.equal(phoneIntro({ phone_orders_enabled: true }), OPEN_PHONE_INTRO);
+  assert.equal(phoneIntro({ phone_orders_enabled: true, phone_cash_enabled: false }), CASH_OFF_PHONE_INTRO);
 });
