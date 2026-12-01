@@ -153,12 +153,12 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
                 <img src={SMASHIE_HEAD} alt="Smashie" className="w-16 h-16 object-cover rounded-full mx-auto mb-3" />
                 <p className="font-heading text-obsidian-roast mb-1">Hey there, I'm Smashie!</p>
                 <p className="text-sm text-muted-foreground">Ask me about the menu, place a phone order, or just say hi!</p>
-                <div className="mt-4 flex flex-wrap gap-2 justify-center text-[hsl(var(--primary))]">
+                <div className="mt-4 flex flex-wrap gap-2 justify-center">
                   {["What's good today?", "Build a shake 🥤", "Take my order", "What are your hours?"].map((q) =>
               <button
                 key={q}
                 onClick={() => {setInput(q);}}
-                className="text-xs hover:bg-midnight-cherry/10 px-3 py-1.5 rounded-full transition-colors border border-border text-[hsl(var(--primary))] bg-[hsl(var(--primary))]">
+                className="text-xs px-3 py-1.5 rounded-full transition-colors border border-border bg-white text-midnight-cherry hover:bg-midnight-cherry/10">
                 
                       {q}
                     </button>
