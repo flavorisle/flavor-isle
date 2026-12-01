@@ -8,7 +8,7 @@ import { isPassThrough } from '../../shared/counterPassThrough.ts';
 import { processPhoneMessageTurn } from '../../shared/phoneMessage.ts';
 import { lookupCustomerByPhone } from '../../shared/squareCustomer.ts';
 import { todayChicago } from '../../shared/busynessTime.ts';
-import { getPhoneStoreStatus } from '../../shared/storeState.ts';
+import { getPhoneStoreStatus, getPhysicalStoreStatus } from '../../shared/storeState.ts';
 import { getBusynessStage, COOK_WINDOW_MINUTES } from '../../shared/busynessStages.ts';
 import { fastGreetingResponse, SMASHIE_HELLO } from '../../shared/smashieFastGreeting.ts';
 import { greetingAudio } from '../../shared/smashieGreetingAudio.ts';
@@ -202,26 +202,15 @@ export default async function(req) {
     // --- Initial greeting (no speech yet) ---
     if (!isCallback && !speechResult) {
       const settings = await getSmashieSettings(base44);
-      if (!settings.voice_ordering_enabled) {
-        const offTwiml = new VoiceResponse();
-        await speak(offTwiml, "Yo fam, thanks for calling Flavor Isle! Our AI phone assistant is switched off right now. Please call back during business hours.");
-        offTwiml.hangup();
-        return new Response(offTwiml.toString(), { headers: { 'Content-Type': 'text/xml' } });
-      }
-
-      // Store state first: the counter pass-through check below needs to know
-      // whether we are open before any Smashie conversation is created. Includes
-      // the admin's 24/7 override window (MenuSetting open_all_day_date /
-      // open_all_day_until), shared with the website.
-      const storeStatus = await getPhoneStoreStatus(base44);
 
       // Issue #93 (C2): counter pass-through on the Twilio pipeline, so the
-      // list holds whichever pipeline answers. The block list wins over
-      // pass-through, and pass-through applies only while the store is OPEN — a
-      // closed store runs the normal closed flow below. A listed caller is
-      // routed into the counterTransferTwiml flow instead of Smashie's script;
-      // if that route cannot be built the call simply continues as normal.
-      if (storeStatus.open && from) {
+      // list holds whichever pipeline answers. It runs BEFORE the Smashie
+      // switches: a listed caller rings the counter even when Smashie's phone
+      // answering is off. The block list wins, and the gate is the physical
+      // doors (hours, closure, 24/7 override) — not whether online ordering is
+      // on, because a paused online menu must not stop the crew taking a call.
+      const doorsOpen = (await getPhysicalStoreStatus(base44)).open;
+      if (doorsOpen && from) {
         const passThroughBlock = await findBlock(base44, { phone: from }).catch((e) => {
           console.error('Blocked-contact lookup failed, continuing as a normal call:', e.message);
           return null;
@@ -238,6 +227,18 @@ export default async function(req) {
           }
         }
       }
+
+      if (!settings.voice_ordering_enabled) {
+        const offTwiml = new VoiceResponse();
+        await speak(offTwiml, "Yo fam, thanks for calling Flavor Isle! Our AI phone assistant is switched off right now. Please call back during business hours.");
+        offTwiml.hangup();
+        return new Response(offTwiml.toString(), { headers: { 'Content-Type': 'text/xml' } });
+      }
+
+      // Store state for the Smashie conversation below. Includes the admin's
+      // 24/7 override window (MenuSetting open_all_day_date / open_all_day_until),
+      // shared with the website.
+      const storeStatus = await getPhoneStoreStatus(base44);
 
       // Every phone call gets its own conversation and complete transcript.
       const startedAt = new Date().toISOString();

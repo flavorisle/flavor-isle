@@ -18,7 +18,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { waitUntil } from 'base44:runtime';
 import { getSmashieSettings, phoneCashEnabled, phoneCashOrdersOnly } from '../../shared/smashieSettings.ts';
-import { getPhoneStoreStatus, getUnifiedStoreState } from '../../shared/storeState.ts';
+import { getPhoneStoreStatus, getUnifiedStoreState, getPhysicalStoreStatus } from '../../shared/storeState.ts';
 import { getLiveBusyness } from '../../shared/liveBusyness.ts';
 import { lookupCustomerByPhone } from '../../shared/squareCustomer.ts';
 import { verifyOpenAIWebhookSignature } from '../../shared/openaiWebhookSignature.ts';
@@ -130,9 +130,9 @@ export default async function (req) {
     }
 
     const settings = await getSmashieSettings(base44);
-    if (!settings.realtime_sip_enabled || !settings.voice_ordering_enabled) {
+    if (!settings.realtime_sip_enabled) {
       await rejectLiveSession(sessionId, apiKey, 486);
-      console.log(`Rejected call ${sessionId} — live pipeline ${settings.realtime_sip_enabled ? 'on, voice ordering off' : 'off'}.`);
+      console.log(`Rejected call ${sessionId} — live pipeline off.`);
       return Response.json({ rejected: 'live pipeline disabled' });
     }
 
@@ -141,11 +141,12 @@ export default async function (req) {
     // close — comes from the shared module, so the phone line reads exactly what
     // the website does. The unified state also feeds the delivery range and fee,
     // the site notice, and the cash line into the call context below.
-    const [storeStatus, storeState, busyness, customer] = await Promise.all([
+    const [storeStatus, storeState, busyness, customer, doorsOpen] = await Promise.all([
       getPhoneStoreStatus(base44),
       getUnifiedStoreState(base44),
       getLiveBusyness(base44),
       callerPhone ? lookupCustomerByPhone(base44, callerPhone).catch(() => null) : Promise.resolve(null),
+      getPhysicalStoreStatus(base44),
     ]);
 
     // Blocked callers are declined on the Live pipeline too; they may still leave
@@ -162,10 +163,19 @@ export default async function (req) {
     // handed to Smashie's model: the session is accepted and handed to the
     // counter below, and if that hand-off fails the call falls through to a
     // normal Smashie call — a caller is never dropped.
-    const counterPassThrough = !block && storeStatus.open && callerPhone
+    // The gate is the physical doors, not online ordering: a paused online menu
+    // must never stop a listed number ringing the counter.
+    const counterPassThrough = !block && doorsOpen.open && callerPhone
       ? await isPassThrough(base44, callerPhone)
       : false;
     const counterTarget = resolveCounterTarget(settings);
+    // Pass-through callers ring the counter even when Smashie's phone answering
+    // is switched off. Everyone else keeps the existing off behavior.
+    if (!settings.voice_ordering_enabled && !(counterPassThrough && counterTarget)) {
+      await rejectLiveSession(sessionId, apiKey, 486);
+      console.log(`Rejected call ${sessionId} — voice answering off and caller is not a counter pass-through.`);
+      return Response.json({ rejected: 'voice answering disabled' });
+    }
     if (counterPassThrough) {
       console.log(`Counter pass-through caller ${callerPhone}${counterTarget ? '' : ' — no counter routing address configured'}`);
     }
