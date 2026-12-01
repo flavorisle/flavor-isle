@@ -228,25 +228,28 @@ export default function LiveStatusBar() {
     : baseCta;
 
   return (
-    <div className="text-obsidian-roast sm:pl-14">
+    <div className="text-obsidian-roast">
       <CrewLine names={crew} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="min-w-0" aria-live="polite">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            {/* Same 14px column as the flame below, so both centres line up. */}
-            <span className="flex w-3.5 flex-shrink-0 justify-center">
+          {/* The dot and flame sit in the logo's own column and both text lines
+              start flush under the wordmark, so the header reads as one block. */}
+          <div className="grid grid-cols-[0.875rem_1fr] items-center gap-x-2 sm:grid-cols-[3.5rem_1fr]">
+            <span className="flex justify-center">
               <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
             </span>
-            <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
-            <Link
-              to="/what-to-expect"
-              className="hidden sm:inline-flex items-center gap-1 py-0.5 text-xs font-body normal-case tracking-normal leading-none text-patina-mint hover:text-midnight-cherry transition-colors"
-              title="What each level means & ordering tips"
-            >
-              What to expect?
-            </Link>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
+              <Link
+                to="/what-to-expect"
+                className="hidden sm:inline-flex items-center gap-1 py-0.5 text-xs font-body normal-case tracking-normal leading-none text-patina-mint hover:text-midnight-cherry transition-colors"
+                title="What each level means & ordering tips"
+              >
+                What to expect?
+              </Link>
+            </div>
+            <KitchenStatusDetails cells activeCount={activeCount} wait={wait} loading={loading} />
           </div>
-          <KitchenStatusDetails activeCount={activeCount} wait={wait} loading={loading} />
         </div>
         {orderingEnabled ? (
           <Link
