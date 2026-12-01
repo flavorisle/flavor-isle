@@ -248,12 +248,12 @@ export default function LiveStatusBar() {
         {orderingEnabled ? (
           <Link
             to="/menu"
-            className="flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 py-2 rounded-full text-xs sm:text-sm font-heading uppercase tracking-wide chrome-hover"
+            className="ml-auto flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 py-2 rounded-full text-xs sm:text-sm font-heading uppercase tracking-wide chrome-hover"
           >
             {cta} <ArrowRight size={13} />
           </Link>
         ) : (
-          <span className="text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>
+          <span className="ml-auto text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>
         )}
       </div>
     </div>
