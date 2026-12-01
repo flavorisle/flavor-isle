@@ -99,28 +99,6 @@ export default function DateNightCarousel({
               Clear
             </button>
           )}
-          {ordered.length > 1 && (
-            <div className="dn2-arrows">
-              <button
-                type="button"
-                className="dn2-arrow"
-                onClick={() => goTo(active - 1)}
-                disabled={active <= 0}
-                aria-label="Previous item"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                className="dn2-arrow"
-                onClick={() => goTo(active + 1)}
-                disabled={active >= ordered.length - 1}
-                aria-label="Next item"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -146,13 +124,25 @@ export default function DateNightCarousel({
         <p className="dn2-note">{emptyText}</p>
       ) : (
         <>
-          <div
-            className="dn2-scroller"
-            ref={scroller}
-            onScroll={onScroll}
-            role="group"
-            aria-label={heading}
-          >
+          <div className="dn2-stage">
+            {ordered.length > 1 && (
+              <button
+                type="button"
+                className="dn2-edge dn2-edge-prev"
+                onClick={() => goTo(active - 1)}
+                disabled={active <= 0}
+                aria-label="Previous item"
+              >
+                <ChevronLeft size={22} />
+              </button>
+            )}
+            <div
+              className="dn2-scroller"
+              ref={scroller}
+              onScroll={onScroll}
+              role="group"
+              aria-label={heading}
+            >
             {ordered.map((item) => {
               const picked = pickedId === item.id;
               const suggested = !picked && suggestedId === item.id;
@@ -193,8 +183,19 @@ export default function DateNightCarousel({
                 </div>
               );
             })}
+            </div>
+            {ordered.length > 1 && (
+              <button
+                type="button"
+                className="dn2-edge dn2-edge-next"
+                onClick={() => goTo(active + 1)}
+                disabled={active >= ordered.length - 1}
+                aria-label="Next item"
+              >
+                <ChevronRight size={22} />
+              </button>
+            )}
           </div>
-
         </>
       )}
 

@@ -394,32 +394,37 @@ body:has(.dn-room) { background-color: #11151C; }
 
 .dn2-item.is-picked { box-shadow: 5px 5px 0 var(--dn-red); }
 
-.dn2-arrows { display: none; gap: 8px; }
+.dn2-stage { position: relative; }
 
-@media (min-width: 768px) {
-  .dn2-arrows { display: inline-flex; }
-}
-
-.dn2-arrow {
+.dn2-edge {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: 3px solid var(--dn-ink);
-  border-radius: 10px;
-  background: #FFFFFF;
+  border-radius: 999px;
+  background: var(--dn-cream);
   color: var(--dn-ink);
   box-shadow: 3px 3px 0 var(--dn-ink);
   cursor: pointer;
+  transition: opacity 0.15s ease;
 }
 
-.dn2-arrow:hover { background: var(--dn-mustard); }
+.dn2-edge-prev { left: -12px; }
+.dn2-edge-next { right: -12px; }
 
-.dn2-arrow:disabled {
-  opacity: 0.45;
+.dn2-edge:hover { background: var(--dn-mustard); }
+
+.dn2-edge:disabled {
+  opacity: 0;
+  pointer-events: none;
   box-shadow: none;
-  cursor: not-allowed;
 }
 
 .dn2-state {
@@ -1049,7 +1054,6 @@ body:has(.dn-room) { background-color: #11151C; }
 .dn-slot { border-top-color: rgba(251, 243, 228, 0.22); }
 
 /* Frame-level controls: a cream line, no paper fill. */
-.dn2-arrow,
 .dn-icon-btn,
 .dn-who-btn {
   background: transparent;
@@ -1058,7 +1062,6 @@ body:has(.dn-room) { background-color: #11151C; }
   box-shadow: none;
 }
 
-.dn2-arrow:hover,
 .dn-who-btn:hover {
   background: var(--dn-mustard);
   border-color: var(--dn-mustard);
