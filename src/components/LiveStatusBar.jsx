@@ -105,7 +105,7 @@ export default function LiveStatusBar() {
           </div>
           <Link
             to="/menu"
-            className="tap-44 inline-flex items-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover"
+            className="tap-44 hidden items-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover md:inline-flex"
           >
             Order anyway <ArrowRight size={13} />
           </Link>
@@ -160,7 +160,7 @@ export default function LiveStatusBar() {
           {orderingEnabled ? (
             <Link
               to="/menu"
-              className="tap-44 flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover"
+              className="tap-44 hidden flex-shrink-0 items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover md:inline-flex"
             >
               Order Now <ArrowRight size={13} />
             </Link>
@@ -193,7 +193,7 @@ export default function LiveStatusBar() {
             {orderingEnabled ? (
               <Link
                 to="/menu"
-                className="tap-44 flex-shrink-0 inline-flex items-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover"
+                className="tap-44 hidden flex-shrink-0 items-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover md:inline-flex"
               >
                 Order Now <ArrowRight size={13} />
               </Link>
@@ -230,18 +230,18 @@ export default function LiveStatusBar() {
   return (
     <div className="min-w-0 text-obsidian-roast">
       <CrewLine names={crew} />
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-end justify-between gap-2">
         <div className="min-w-0 flex-1" aria-live="polite">
-          {/* The icon uses the logo gutter; the text stays on the brand edge. */}
-          <div className="flex flex-col items-stretch">
+          {/* Zero-height icon holders keep font metrics in charge of row spacing. */}
+          <div className="site-header-copy items-stretch">
             <div className="flex items-center gap-2">
-              <span className="-ml-14 flex h-3.5 w-12 flex-shrink-0 items-center justify-center" aria-hidden="true">
+              <span className="-ml-14 flex h-0 w-12 flex-shrink-0 items-center justify-center" aria-hidden="true">
                 <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
               </span>
-              <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
+              <p className="site-header-line text-sm font-heading uppercase tracking-wide">{level.level}</p>
               <Link
                 to="/what-to-expect"
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-body normal-case tracking-normal leading-none text-patina-mint hover:text-midnight-cherry transition-colors"
+                className="site-header-line hidden sm:block text-xs font-body normal-case tracking-normal text-patina-mint hover:text-midnight-cherry transition-colors"
                 title="What each level means & ordering tips"
               >
                 What to expect?
@@ -254,13 +254,11 @@ export default function LiveStatusBar() {
           <Link
             to="/menu"
             aria-label={cta}
-            className="inline-flex min-h-11 flex-shrink-0 items-center justify-center self-start"
+            title={cta}
+            className="site-header-order relative hidden min-w-11 flex-shrink-0 items-center justify-center self-end gap-1 whitespace-nowrap rounded-full bg-midnight-cherry px-2 py-0.5 text-xs font-heading uppercase tracking-wide leading-none text-primary-foreground hover:opacity-90 md:inline-flex"
           >
-            <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full bg-midnight-cherry px-2 py-1 text-xs font-heading uppercase tracking-wide text-primary-foreground chrome-hover sm:gap-1.5 sm:px-3 sm:py-1.5">
-              <span className="sm:hidden">{baseCta === 'Order ahead' ? 'Order ahead' : 'Order Now'}</span>
-              <span className="hidden sm:inline">{cta}</span>
-              <ArrowRight size={12} aria-hidden="true" />
-            </span>
+            {baseCta === 'Order ahead' ? 'Order ahead' : 'Order Now'}
+            <ArrowRight size={10} aria-hidden="true" />
           </Link>
         ) : (
           <span className="ml-auto text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>

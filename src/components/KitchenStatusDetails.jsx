@@ -13,7 +13,7 @@ export default function KitchenStatusDetails({ activeCount, wait, loading, flush
       <span>{orders === 0 ? 'Kitchen is clear' : `${orders} order${orders === 1 ? '' : 's'} in progress`}</span>
       {waitLabel && (
         <>
-          <span aria-hidden="true">·</span>
+          <span className={flush ? 'mx-2' : undefined} aria-hidden="true">·</span>
           <span>wait {waitLabel}</span>
         </>
       )}
@@ -23,10 +23,10 @@ export default function KitchenStatusDetails({ activeCount, wait, loading, flush
   // The icon does not take up text space in the shared wordmark column.
   if (flush) {
     return (
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm leading-none text-muted-foreground">
-        <span className="-ml-14 flex w-12 flex-shrink-0 justify-center">{flame}</span>
-        {detail}
-      </p>
+      <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+        <span className="-ml-14 flex h-0 w-12 flex-shrink-0 items-center justify-center">{flame}</span>
+        <p className="site-header-line min-w-0">{detail}</p>
+      </div>
     );
   }
 

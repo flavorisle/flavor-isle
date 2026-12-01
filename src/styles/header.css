@@ -1,0 +1,23 @@
+/* Trim font-metric whitespace so every header line has the same visible gap. */
+.site-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.site-header-line {
+  margin: 0;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+/* Keep the thin pill easy to tap without making the text stack taller. */
+.site-header-order::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  min-width: 44px;
+  height: 44px;
+}
