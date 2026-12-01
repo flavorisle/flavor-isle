@@ -143,7 +143,7 @@ export default function Home() {
       <CartDrawer />
 
       {/* ── COMMUNITY NEWS LINK (small, top of page) ── */}
-      <div className="bg-vanilla-malt border-b border-midnight-cherry/15 pt-3">
+      <div className="bg-vanilla-malt border-b border-midnight-cherry/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Link
             to="/community-news"

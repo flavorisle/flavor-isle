@@ -37,7 +37,7 @@ export default function Navbar() {
       {/* Sticky header: site notice + live status bar + main nav stay pinned together */}
       <div data-no-pull-refresh className="sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <SiteNoticeBanner />
-        <nav className={`relative transition-all duration-300 fall26-nav-accent ${scrolled ? 'bg-white shadow-float pt-3' : 'bg-vanilla-malt pt-4'}`}>
+        <nav className={`relative transition-all duration-300 fall26-nav-accent pb-3 ${scrolled ? 'bg-white shadow-float pt-3' : 'bg-vanilla-malt pt-4'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-2">
           <Link to="/" className="block w-12 flex-shrink-0">
             <img src={optimizedImageUrl('https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/acd2f8a2e_FlavorIsleLogosmaller.png', 200, 200, 'fit')} alt="Flavor Isle logo" width="200" height="200" className="w-12 h-12 object-contain rounded-xl" />
