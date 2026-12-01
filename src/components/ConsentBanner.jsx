@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Cookie, X } from 'lucide-react';
-import { loadMetaPixel } from '@/lib/metaPixel';
 
 const STORAGE_KEY = 'flavor_isle_consent_v1';
 
@@ -18,9 +17,8 @@ function applyConsent(granted) {
       analytics_storage: value,
     });
   }
-  if (granted) {
-    loadMetaPixel();
-  }
+  // The pixel itself is injected and initialised by the platform; the choice
+  // only has to grant or revoke its consent.
   if (typeof window.fbq === 'function') {
     window.fbq('consent', granted ? 'grant' : 'revoke');
   }

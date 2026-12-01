@@ -12,6 +12,7 @@ import ParkingGuide from '@/components/ParkingGuide';
 import Seo from '@/components/Seo';
 import useBusinessHours from '@/hooks/useBusinessHours';
 import { hoursSummary, DAY_KEYS, DAY_LABELS, dayHoursLabel } from '@/lib/businessHours';
+import { fbqLead } from '@/lib/metaPixel';
 
 export default function Contact() {
   const businessHours = useBusinessHours();
@@ -35,6 +36,8 @@ export default function Contact() {
       });
       if (res?.data?.ok || res?.ok) {
         setSent(true);
+        // The message actually reached the store — that is the Lead.
+        fbqLead('Contact form', 'enquiry');
       } else {
         setError(res?.data?.error || res?.error || 'Something went wrong. Please try again.');
       }

@@ -1,11 +1,18 @@
-// Meta Pixel event helpers for the Facebook pixel loaded in index.html
-// (Pixel ID 2006793429980228). Mirrors the GA4 ecommerce events so both
-// platforms receive the same user actions at the same time.
+// Meta Pixel event helpers.
 //
-// Every helper no-ops when window.fbq is unavailable (SSR, ad blockers,
-// preview) AND when the visitor has not granted consent via the cookie
-// banner — matching the existing fbq('consent', 'grant'/'revoke') gate
-// in ConsentBanner.jsx.
+// The pixel base script and its init are injected by the platform on the served
+// app, so window.fbq already exists there and PageView already fires on every
+// page load. Nothing here loads, initialises or sends PageView.
+//
+// Purchase and CompleteRegistration are never sent from app code: Base44 sends
+// both server-side through Meta's Conversions API, and a browser call for
+// either would double-count the conversion.
+//
+// Every helper fires the browser call AND base44.analytics.track with the SAME
+// event_id, so Meta counts one conversion even when the browser call is blocked
+// by an ad blocker or iOS tracking limits. Helpers no-op in the sandbox preview
+// (no fbq) and until the visitor grants marketing consent.
+import { base44 } from '@/api/base44Client';
 
 const CURRENCY = 'USD';
 const CONSENT_KEY = 'flavor_isle_consent_v1';
@@ -18,17 +25,44 @@ function hasConsent() {
   }
 }
 
-function fbq(eventName, params) {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  if (!hasConsent()) return;
+// A FRESH id on every fire: Meta drops a later event repeating an id it already
+// saw, so a constant or an id derived from the item would collapse repeats.
+function newEventId() {
   try {
-    window.fbq('track', eventName, { currency: CURRENCY, ...params });
+    return crypto.randomUUID();
+  } catch {
+    return `evt-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
+function fire(eventName, fbqParams, analyticsProps) {
+  if (typeof window === 'undefined') return;
+  if (!hasConsent()) return;
+
+  const eventId = newEventId();
+
+  if (typeof window.fbq === 'function') {
+    try {
+      window.fbq('track', eventName, fbqParams, { eventID: eventId });
+    } catch {
+      /* never let analytics throw into the UI */
+    }
+  }
+
+  try {
+    base44.analytics.track({
+      eventName,
+      properties: {
+        ...analyticsProps,
+        _meta: { event_id: eventId, ...(window.__b44MetaCtx?.() || {}) },
+      },
+    });
   } catch {
     /* never let analytics throw into the UI */
   }
 }
 
-// ── Item mappers (from GA4 item shape) ──
+// ── Item mappers (from the GA4 item shape) ──
 
 function ga4ToContents(items) {
   return (items || []).map((i) => ({
@@ -46,94 +80,60 @@ function totalQuantity(items) {
   return (items || []).reduce((s, i) => s + (Number(i.quantity) || 1), 0);
 }
 
-// ── Event helpers ──
-
-export function fbqPageView() {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  if (!hasConsent()) return;
-  try {
-    window.fbq('track', 'PageView');
-  } catch {
-    /* never let analytics throw into the UI */
-  }
-}
+// ── Events ──
 
 export function fbqViewContent(item, value) {
-  fbq('ViewContent', {
-    content_ids: ga4ToContentIds([item]),
-    content_type: 'product',
-    content_name: item.item_name,
-    value: value ?? (Number(item.price) || 0),
-  });
+  const amount = value ?? (Number(item.price) || 0);
+  const ids = ga4ToContentIds([item]);
+  fire(
+    'ViewContent',
+    { content_ids: ids, content_type: 'product', content_name: item.item_name, value: amount, currency: CURRENCY },
+    {
+      content_ids: ids.join(','),
+      content_name: item.item_name,
+      content_category: item.item_category,
+      value: amount,
+      currency: CURRENCY,
+    },
+  );
 }
 
 export function fbqAddToCart(item, value) {
-  fbq('AddToCart', {
-    content_ids: ga4ToContentIds([item]),
-    content_type: 'product',
-    value: value ?? Number(((item.price || 0) * (item.quantity || 1)).toFixed(2)),
-    contents: ga4ToContents([item]),
-  });
+  const amount = value ?? Number(((item.price || 0) * (item.quantity || 1)).toFixed(2));
+  const ids = ga4ToContentIds([item]);
+  fire(
+    'AddToCart',
+    {
+      content_ids: ids,
+      content_type: 'product',
+      content_name: item.item_name,
+      value: amount,
+      currency: CURRENCY,
+      contents: ga4ToContents([item]),
+    },
+    {
+      content_ids: ids.join(','),
+      content_name: item.item_name,
+      content_category: item.item_category,
+      value: amount,
+      currency: CURRENCY,
+      num_items: totalQuantity([item]),
+    },
+  );
 }
 
 export function fbqInitiateCheckout(items, value) {
-  fbq('InitiateCheckout', {
-    value,
-    num_items: totalQuantity(items),
-    contents: ga4ToContents(items),
-  });
+  const ids = ga4ToContentIds(items);
+  fire(
+    'InitiateCheckout',
+    { value, currency: CURRENCY, num_items: totalQuantity(items), content_ids: ids, contents: ga4ToContents(items) },
+    { value, currency: CURRENCY, num_items: totalQuantity(items), content_ids: ids.join(',') },
+  );
 }
 
-export function fbqPurchase(items, value) {
-  fbq('Purchase', {
-    value,
-    num_items: totalQuantity(items),
-    contents: ga4ToContents(items),
-    content_type: 'product',
-  });
-}
-
-// ── Loader (issue #322) ──
-//
-// The pixel snippet used to sit in index.html and load fbevents.js (97 KB)
-// on every visit, while consent already defaulted to "revoke" — so it was
-// downloaded only to be told to do nothing. Now the script is created only
-// when a visitor actually grants marketing consent. The event helpers above
-// are unchanged and keep gating on the same stored choice.
-
-const PIXEL_ID = '2006793429980228';
-const SRC = 'https://connect.facebook.net/en_US/fbevents.js';
-
-let loading = false;
-let loaded = false;
-
-export function loadMetaPixel() {
-  if (typeof window === 'undefined' || loaded || loading) return;
-  loading = true;
-
-  // Standard Meta stub, created here instead of in index.html.
-  const fbqStub = function (...args) {
-    if (fbqStub.callMethod) {
-      fbqStub.callMethod.apply(fbqStub, args);
-    } else {
-      fbqStub.queue.push(args);
-    }
-  };
-  if (!window._fbq) window._fbq = fbqStub;
-  fbqStub.push = fbqStub;
-  fbqStub.loaded = true;
-  fbqStub.version = '2.0';
-  fbqStub.queue = [];
-  window.fbq = fbqStub;
-
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = SRC;
-  document.head.appendChild(script);
-
-  window.fbq('consent', 'grant');
-  window.fbq('init', PIXEL_ID);
-  window.fbq('track', 'PageView');
-
-  loaded = true;
+// A contact / enquiry form submitted successfully. No amount is collected, so
+// no value is sent rather than a zero that would flatten reported return.
+export function fbqLead(contentName, contentCategory) {
+  const details = { content_name: contentName, content_category: contentCategory };
+  fire('Lead', details, details);
 }

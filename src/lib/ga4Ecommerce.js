@@ -8,8 +8,10 @@
 //
 // Meta Pixel (fbq) calls are placed alongside each gtag call so both
 // platforms fire at the same user action. The fbq helpers no-op when
-// window.fbq is missing or consent hasn't been granted.
-import { fbqViewContent, fbqAddToCart, fbqInitiateCheckout, fbqPurchase } from '@/lib/metaPixel';
+// window.fbq is missing or consent hasn't been granted. Purchase is
+// deliberately absent: Base44 sends it server-side, so a browser call
+// would double-count the sale.
+import { fbqViewContent, fbqAddToCart, fbqInitiateCheckout } from '@/lib/metaPixel';
 
 const CURRENCY = 'USD';
 
@@ -112,5 +114,4 @@ export function trackPurchase(items, { transaction_id, value, tax, shipping, cou
     coupon,
     items,
   });
-  fbqPurchase(items, value);
 }
