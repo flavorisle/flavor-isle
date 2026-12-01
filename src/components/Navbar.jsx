@@ -37,18 +37,20 @@ export default function Navbar() {
       <div data-no-pull-refresh className="sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <SiteNoticeBanner />
         <nav className={`relative transition-all duration-300 fall26-nav-accent ${scrolled ? 'bg-white shadow-float pt-3' : 'bg-vanilla-malt pt-4'}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-[3rem_minmax(0,1fr)_auto] items-start gap-x-2">
-          {/* The wordmark and live status inherit the same column edge. */}
-          <Link to="/" className="col-span-2 grid grid-cols-subgrid items-end gap-x-2 min-w-0">
-            <img src={optimizedImageUrl('https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/acd2f8a2e_FlavorIsleLogosmaller.png', 200, 200, 'fit')} alt="Flavor Isle logo" width="200" height="200" className="w-12 h-12 object-contain flex-shrink-0 rounded-xl" />
-            <div className="min-w-0 whitespace-nowrap">
-              <div className="font-heading text-xl text-obsidian-roast leading-none">FLAVOR ISLE</div>
-              <div className="text-xs text-patina-mint font-body tracking-widest leading-none">Smiths Grove KY</div>
-            </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-2">
+          <Link to="/" className="block w-12 flex-shrink-0">
+            <img src={optimizedImageUrl('https://media.base44.com/images/public/6a3d84f2fe4ae4efe7f629bf/acd2f8a2e_FlavorIsleLogosmaller.png', 200, 200, 'fit')} alt="Flavor Isle logo" width="200" height="200" className="w-12 h-12 object-contain rounded-xl" />
           </Link>
+          {/* All four text lines live in this one column, not separate grids. */}
+          <div className="min-w-0 flex-1 text-left">
+            <div className="flex min-h-12 items-end justify-between gap-2">
+              <Link to="/" className="block min-w-0 whitespace-nowrap">
+                <div className="font-heading text-xl text-obsidian-roast leading-none">FLAVOR ISLE</div>
+                <div className="text-xs text-patina-mint font-body tracking-widest leading-none">Smiths Grove KY</div>
+              </Link>
 
           {/* Right actions */}
-          <div className="col-start-3 row-start-1 flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
             <button
                 onClick={toggleHighContrast}
                 aria-pressed={highContrast}
@@ -87,8 +89,9 @@ export default function Navbar() {
               <span className="hidden sm:inline">MENU</span>
             </button>
           </div>
-
-          <LiveStatusBar />
+            </div>
+            <LiveStatusBar />
+          </div>
         </div>
 
         {mobileOpen &&

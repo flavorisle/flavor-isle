@@ -23,8 +23,8 @@ export default function KitchenStatusDetails({ activeCount, wait, loading, flush
   // The icon does not take up text space in the shared wordmark column.
   if (flush) {
     return (
-      <p className="relative flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm leading-none text-muted-foreground">
-        <span className="absolute right-full mr-2 top-0 flex w-12 justify-center">{flame}</span>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm leading-none text-muted-foreground">
+        <span className="-ml-14 flex w-12 flex-shrink-0 justify-center">{flame}</span>
         {detail}
       </p>
     );

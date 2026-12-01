@@ -228,14 +228,14 @@ export default function LiveStatusBar() {
     : baseCta;
 
   return (
-    <div className="col-start-2 col-span-2 min-w-0 text-obsidian-roast">
+    <div className="min-w-0 text-obsidian-roast">
       <CrewLine names={crew} />
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
-        <div className="min-w-0" aria-live="polite">
-          {/* Icons hang in the logo column without indenting either text line. */}
-          <div className="flex flex-col">
-            <div className="relative flex items-center gap-2.5 flex-wrap">
-              <span className="absolute right-full mr-2 top-0 flex h-3.5 w-12 items-center justify-center" aria-hidden="true">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1" aria-live="polite">
+          {/* The icon uses the logo gutter; the text stays on the brand edge. */}
+          <div className="flex flex-col items-stretch">
+            <div className="flex items-center gap-2">
+              <span className="-ml-14 flex h-3.5 w-12 flex-shrink-0 items-center justify-center" aria-hidden="true">
                 <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${dot}`} />
               </span>
               <p className="text-sm font-heading uppercase tracking-wide leading-none">{level.level}</p>
@@ -253,9 +253,14 @@ export default function LiveStatusBar() {
         {orderingEnabled ? (
           <Link
             to="/menu"
-            className="ml-auto flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 py-2 rounded-full text-xs sm:text-sm font-heading uppercase tracking-wide chrome-hover"
+            aria-label={cta}
+            className="inline-flex min-h-11 flex-shrink-0 items-center justify-center self-start"
           >
-            {cta} <ArrowRight size={13} />
+            <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full bg-midnight-cherry px-2 py-1 text-xs font-heading uppercase tracking-wide text-primary-foreground chrome-hover sm:gap-1.5 sm:px-3 sm:py-1.5">
+              <span className="sm:hidden">{baseCta === 'Order ahead' ? 'Order ahead' : 'Order Now'}</span>
+              <span className="hidden sm:inline">{cta}</span>
+              <ArrowRight size={12} aria-hidden="true" />
+            </span>
           </Link>
         ) : (
           <span className="ml-auto text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>
