@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, Contrast } from 'lucide-react';
+import { Menu, X, Contrast } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useMerchCart } from '@/context/MerchCartContext';
 import MerchCartButton from '@/components/merch/MerchCartButton';
@@ -58,14 +58,6 @@ export default function Navbar() {
                 
               
             </button>
-            <a
-                href="tel:+12705634618"
-                aria-label="Call Flavor Isle"
-                title="(270) 563-4618"
-                className="hidden sm:inline-flex p-2 rounded-full text-obsidian-roast hover:bg-muted transition-colors tap-44">
-                
-              <Phone size={18} />
-            </a>
             <MerchCartButton />
             <button
                 onClick={() => setIsCartOpen(true)}
@@ -97,6 +89,12 @@ export default function Navbar() {
           </div>
         </div>
 
+        {/* Live kitchen status sits inside the nav so it shares the header's
+            background and scroll state instead of reading as a detached band. */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <LiveStatusBar />
+        </div>
+
         {mobileOpen &&
           <NavMenuPanel
             pathname={location.pathname}
@@ -107,7 +105,6 @@ export default function Navbar() {
 
           }
         </nav>
-        <LiveStatusBar />
       </div>
     </>);
 

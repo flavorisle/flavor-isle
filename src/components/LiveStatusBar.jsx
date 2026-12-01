@@ -40,10 +40,12 @@ const CTA_BY_LEVEL = {
   Slammed: 'Order ahead',
 };
 
-// Always-on-top live status bar. Replaces the old static navbar info bar with
-// a single source of truth for how busy the kitchen is right now, with a
-// dynamic order CTA, a "closing soon" urgency state in the last hour, and a
-// "Closed" state after hours or during an admin closure.
+// Live kitchen status, rendered inside the site header directly under the logo
+// row. It carries no band of its own: the nav supplies the background and the
+// scroll state, so the status reads as part of the header. A single source of
+// truth for how busy the kitchen is right now, with a dynamic order CTA, a
+// "closing soon" urgency state in the last hour, and a "Closed" state after
+// hours or during an admin closure.
 export default function LiveStatusBar() {
   const {
     loading,
@@ -71,8 +73,8 @@ export default function LiveStatusBar() {
   // bar instead of the "Closed" / busyness messaging.
   if (location.pathname.startsWith('/merch')) {
     return (
-      <div className="w-full bg-patina-mint text-white border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div className="py-2 bg-patina-mint text-white">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <ShoppingBag size={16} className="flex-shrink-0" />
             <p className="text-sm font-heading uppercase tracking-wide truncate">
@@ -93,8 +95,8 @@ export default function LiveStatusBar() {
   // ── Shut to customers, but this viewer is an admin who may still order ──
   if (adminOverride) {
     return (
-      <div className="w-full bg-patina-mint/10 border-b border-patina-mint/20 text-obsidian-roast">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div className="py-2 bg-patina-mint/10 text-obsidian-roast">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <Lock size={16} className="flex-shrink-0 mt-0.5" />
             <p aria-live="polite" className="text-sm font-heading uppercase tracking-wide">
@@ -115,8 +117,8 @@ export default function LiveStatusBar() {
   // ── Closed (after hours or admin closure) ──
   if (isClosed) {
     return (
-      <div className="w-full bg-gray-100 border-b border-gray-200 text-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div className="py-2 bg-gray-100 text-gray-700">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <Lock size={16} className="flex-shrink-0 mt-0.5" />
             {/* No truncation here: the closed message is admin-authored and can
@@ -142,8 +144,8 @@ export default function LiveStatusBar() {
   // ── Closing soon (within 60 min of today's close) ──
   if (closingSoon) {
     return (
-      <div className="w-full bg-smashie-yellow text-obsidian-roast border-b border-obsidian-roast/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div className="py-2 bg-smashie-yellow text-obsidian-roast">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1" aria-live="polite">
             <CrewLine names={crew} />
             <div className="flex items-center gap-2.5">
@@ -170,12 +172,12 @@ export default function LiveStatusBar() {
     );
   }
 
-  // Door hours, kitchen details and the order action share this header bar.
+  // Door hours, kitchen details and the order action share this header block.
   // There is no separate kitchen strip below the home hero.
   if (preOpen) {
     return (
-      <div className="w-full bg-patina-mint/10 border-b border-patina-mint/20 text-obsidian-roast">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
+      <div className="py-2 bg-patina-mint/10 text-obsidian-roast">
+        <div>
           <CrewLine names={crew} />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -207,8 +209,8 @@ export default function LiveStatusBar() {
   // ── Loading ──
   if (loading || !level) {
     return (
-      <div className="w-full bg-vanilla-malt border-b border-border text-muted-foreground">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2.5">
+      <div className="py-2 text-muted-foreground">
+        <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full bg-gray-300 animate-pulse" />
           <p className="text-sm font-heading uppercase tracking-wide">Checking kitchen status…</p>
         </div>
@@ -226,35 +228,33 @@ export default function LiveStatusBar() {
     : baseCta;
 
   return (
-    <div className="w-full bg-vanilla-malt border-b border-border text-obsidian-roast">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-        <CrewLine names={crew} />
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1" aria-live="polite">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 animate-pulse ${dot}`} />
-              <p className="text-sm font-heading uppercase tracking-wide">{level.level}</p>
-              <Link
-                to="/what-to-expect"
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-body normal-case tracking-normal text-patina-mint hover:text-midnight-cherry transition-colors tap-44"
-                title="What each level means & ordering tips"
-              >
-                What to expect?
-              </Link>
-            </div>
-            <KitchenStatusDetails activeCount={activeCount} wait={wait} loading={loading} />
-          </div>
-          {orderingEnabled ? (
+    <div className="py-2 text-obsidian-roast sm:pl-14">
+      <CrewLine names={crew} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-0" aria-live="polite">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 animate-pulse ${dot}`} />
+            <p className="text-sm font-heading uppercase tracking-wide">{level.level}</p>
             <Link
-              to="/menu"
-              className="tap-44 flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover"
+              to="/what-to-expect"
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-body normal-case tracking-normal text-patina-mint hover:text-midnight-cherry transition-colors tap-44"
+              title="What each level means & ordering tips"
             >
-              {cta} <ArrowRight size={13} />
+              What to expect?
             </Link>
-          ) : (
-            <span className="text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>
-          )}
+          </div>
+          <KitchenStatusDetails activeCount={activeCount} wait={wait} loading={loading} />
         </div>
+        {orderingEnabled ? (
+          <Link
+            to="/menu"
+            className="tap-44 flex-shrink-0 inline-flex items-center justify-center gap-1.5 bg-midnight-cherry text-white px-4 rounded-full text-xs font-heading uppercase tracking-wide chrome-hover"
+          >
+            {cta} <ArrowRight size={13} />
+          </Link>
+        ) : (
+          <span className="text-xs font-heading uppercase tracking-wide text-muted-foreground">Ordering paused</span>
+        )}
       </div>
     </div>
   );
