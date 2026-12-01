@@ -257,7 +257,7 @@ export default function LiveStatusBar() {
             title={cta}
             className="site-header-order relative hidden min-w-11 flex-shrink-0 items-center justify-center self-end gap-1 whitespace-nowrap rounded-full bg-midnight-cherry px-2 py-0.5 text-xs font-heading uppercase tracking-wide leading-none text-primary-foreground hover:opacity-90 md:inline-flex"
           >
-            {baseCta === 'Order ahead' ? 'Order ahead' : 'Order Now'}
+            {cta}
             <ArrowRight size={10} aria-hidden="true" />
           </Link>
         ) : (
