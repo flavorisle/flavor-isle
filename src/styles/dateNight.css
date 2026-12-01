@@ -413,36 +413,6 @@
   cursor: not-allowed;
 }
 
-.dn2-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-top: 6px;
-}
-
-.dn2-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.dn2-dot::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--dn-ink);
-  border-radius: 999px;
-  background: transparent;
-}
-
-.dn2-dot.is-on::before { background: var(--dn-red); }
-
 .dn2-state {
   align-self: flex-start;
   display: inline-block;

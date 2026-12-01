@@ -195,20 +195,6 @@ export default function DateNightCarousel({
             })}
           </div>
 
-          {ordered.length > 1 && (
-            <div className="dn2-dots">
-              {ordered.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`dn2-dot${index === active ? ' is-on' : ''}`}
-                  onClick={() => goTo(index)}
-                  aria-label={`Go to ${item.name}`}
-                  aria-current={index === active}
-                />
-              ))}
-            </div>
-          )}
         </>
       )}
 
