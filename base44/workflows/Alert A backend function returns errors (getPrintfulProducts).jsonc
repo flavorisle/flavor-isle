@@ -1,0 +1,40 @@
+{
+  "name": "Alert: A backend function returns errors (getPrintfulProducts)",
+  "description": "Set up from the Alerts tab. Emails you and notifies you in Base44 the first time this happens again, then at most once a day while it keeps happening, or sooner if it starts affecting many more people.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "production_issue",
+      "events": [
+        "started",
+        "still_happening"
+      ],
+      "issue_id": "6aff9c5f924bb31cc573d12c",
+      "kind": "recurrence",
+      "min_occurrences": 5,
+      "window_minutes": 60,
+      "quiet_minutes": 1440
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "production_alert",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify": {
+          "call": "notify_production_alert",
+          "with": {},
+          "then": "end",
+          "x-base44": {
+            "title": "Notify you",
+            "description": "Tells you in Base44 and by email."
+          }
+        }
+      }
+    ]
+  }
+}
