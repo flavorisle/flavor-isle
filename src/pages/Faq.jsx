@@ -171,7 +171,7 @@ export default function Faq() {
         },
         {
           q: 'Why is an item missing from the online menu?',
-          a: "If an item is sold out or temporarily unavailable, it's automatically hidden from online ordering. It'll be back as soon as the kitchen restocks.",
+          a: "Flavor Isle's online menu is live from the kitchen: everything it shows can be cooked right now. Because food is made fresh and never frozen, an item that runs out is removed from online ordering automatically rather than being sold and cancelled, and it returns as soon as the kitchen restocks — often the same week. Most categories have a close swap, such as another burger or another shake flavor, and the counter at (270) 563-4618 can say what is on hand today.",
         },
       ],
     },

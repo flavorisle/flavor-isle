@@ -37,6 +37,7 @@ import AdBannerStrip from '@/components/AdBannerStrip';
 import HappyHourBanner from '@/components/HappyHourBanner';
 import MilkshakePromoBanner from '@/components/MilkshakePromoBanner';
 import MenuCategoryChips from '@/components/MenuCategoryChips';
+import LiveMenuNote from '@/components/menu/LiveMenuNote';
 import SignUpNudge from '@/components/SignUpNudge';
 import OrderAgainSection from '@/components/orderAgain/OrderAgainSection';
 import MadeFreshBanner from '@/components/MadeFreshBanner';
@@ -530,6 +531,9 @@ export default function Menu() {
           </div>
         </div>
       )}
+
+      {/* How the menu tracks real stock — visible text, not just an FAQ entry */}
+      <LiveMenuNote />
 
       {/* Menu content — one horizontal row per category */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
