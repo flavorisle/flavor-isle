@@ -180,6 +180,11 @@
       "default": false,
       "description": "Safety gate for the win-back email. sendWinbackEmail refuses to read the audience or send anything unless this is explicitly true, so no scheduled run or other caller can mail customers before Wesley approves the copy and names a send date. Default false; set true only on his approval."
     },
+    "winback_segments_approved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Issue #396 safety gate for the approved 30/60/180-day win-back segment emails. sendWinbackSegmentEmails sends nothing on a real run unless this is explicitly true; a missing or unreadable setting counts as not approved. Separate from winback_send_approved, which still guards the older 30-day job and its dessert copy."
+    },
     "facebook_access_token": {
       "type": "string",
       "default": "",
