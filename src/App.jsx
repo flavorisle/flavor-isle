@@ -71,6 +71,7 @@ const SMSSignup = lazy(() => import('./pages/SMSSignup'));
 const BusynessGuide = lazy(() => import('./pages/BusynessGuide'));
 const Connect = lazy(() => import('./pages/Connect'));
 const Gallery = lazy(() => import('./pages/Gallery'));
+const Staff = lazy(() => import('./pages/Staff'));
 const FindSmashie = lazy(() => import('./pages/FindSmashie'));
 const SocialReviews = lazy(() => import('./pages/SocialReviews'));
 const OrderStatus = lazy(() => import('./pages/OrderStatus'));
@@ -231,6 +232,7 @@ const AuthenticatedApp = () => {
       <Route path="/what-to-expect" element={<BusynessGuide />} />
       <Route path="/connect" element={<Connect />} />
       <Route path="/gallery" element={<Gallery />} />
+      <Route path="/staff" element={<Staff />} />
       <Route path="/social-reviews" element={<SocialReviews />} />
       <Route path="/order-status" element={<OrderStatus />} />
       <Route path="/order-alerts" element={<OrderAlerts />} />

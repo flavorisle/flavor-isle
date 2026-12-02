@@ -25,6 +25,7 @@ const ORDER_LINKS = [
 
 const VISIT_LINKS = [
   { label: 'About Us', to: '/about' },
+  { label: "Who's Working", to: '/staff' },
   { label: 'What to Expect', to: '/what-to-expect' },
   { label: 'What People Are Saying', to: '/reviews' },
   { label: 'I-65 Exit 38 Stop', to: '/i65-exit-38' },
