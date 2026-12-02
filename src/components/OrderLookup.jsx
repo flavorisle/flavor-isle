@@ -5,7 +5,9 @@ import { base44 } from '@/api/base44Client';
 import PickupZoneMap, { ZONES } from '@/components/PickupZoneMap';
 import CurbsideArrivalModal from '@/components/CurbsideArrivalModal';
 import MerchOrderStatusCard from '@/components/merch/MerchOrderStatusCard';
+import PullRefreshIndicator from '@/components/PullRefreshIndicator';
 import useTrackedOrderRefresh from '@/hooks/useTrackedOrderRefresh';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
 
 const STAGES = [
   { key: 'confirmed', label: 'Confirmed', Icon: CheckCircle2 },
@@ -72,11 +74,15 @@ export default function OrderLookup() {
     }
   }, []);
 
-  const lookup = async (q) => {
+  // quiet = a pull-to-refresh: re-read the order in place without clearing the
+  // tracker or flashing the search spinner.
+  const lookup = async (q, quiet = false) => {
     setError('');
-    setLoading(true);
-    setOrder(null);
-    setMerchOrder(null);
+    if (!quiet) {
+      setLoading(true);
+      setOrder(null);
+      setMerchOrder(null);
+    }
     try {
       // Backend lookup so guests (not signed in) can track their food order too.
       try {
@@ -98,7 +104,7 @@ export default function OrderLookup() {
     } catch (err) {
       setError("Couldn't pull up your order right now. Hit the line at (270) 563-4618 and we'll sort it.");
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   };
 
@@ -112,6 +118,12 @@ export default function OrderLookup() {
     lookup(q);
   };
 
+  // Pull down from the top of the page to re-check the order already on screen.
+  const { pull, refreshing } = usePullToRefresh(async () => {
+    const q = String(order?.order_number || merchOrder?.order_number || orderNum || '').trim();
+    if (q) await lookup(q, true);
+  });
+
   const profile = order ? (STATUS_PROFILE[order.status] || STATUS_PROFILE.pending) : null;
   const activeStage = order ? stageIndex(order.status) : null;
   const orderTypeLabel = { pickup: 'Pickup', delivery: 'Delivery', dine_in: 'Dine-In' }[order?.order_type] || '';
@@ -119,6 +131,7 @@ export default function OrderLookup() {
 
   return (
     <div className="max-w-2xl mx-auto">
+      <PullRefreshIndicator pull={pull} refreshing={refreshing} />
       <form onSubmit={handleSearch} className="card-diner p-5 sm:p-6 mb-6">
         <label className="block text-xs font-heading uppercase tracking-widest text-muted-foreground mb-2">
           Order Number
