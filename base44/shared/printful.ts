@@ -88,17 +88,47 @@ function parseVariant(v: any, productImage?: string, productName?: string) {
 let storeProductsCache: { at: number; products: any[] } | null = null;
 const STORE_CACHE_MS = 60 * 1000;
 
+// Per-product detail cache. Every product detail is its own Printful request, so
+// reusing them between runs keeps a burst of visitors inside Printful's limit.
+const detailCache = new Map<string, { at: number; product: any }>();
+const DETAIL_CACHE_MS = 5 * 60 * 1000;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isRateLimited(res: Response, data: any) {
+  const message = String(data?.error?.message || "").toLowerCase();
+  return res.status === 429 || message.includes("too many requests");
+}
+
 export async function fetchStoreProducts() {
   if (storeProductsCache && Date.now() - storeProductsCache.at < STORE_CACHE_MS) {
     return storeProductsCache.products;
   }
   const listRes = await fetch(`${PRINTFUL_BASE}/store/products`, { headers: authHeaders() });
-  const listData = await listRes.json();
-  if (!listRes.ok) throw new Error(listData?.error?.message || "Failed to fetch Printful products");
+  let listData = await listRes.json();
+  if (!listRes.ok) {
+    if (!isRateLimited(listRes, listData)) {
+      throw new Error(listData?.error?.message || "Failed to fetch Printful products");
+    }
+    // Printful asks for a few seconds. Wait once and retry instead of failing
+    // every page that shows a merch preview; if it is still limited, serve the
+    // last catalog we had (or nothing) as a normal answer, never an error.
+    console.warn("Printful store products rate limited — retrying once");
+    await sleep(5000);
+    const retryRes = await fetch(`${PRINTFUL_BASE}/store/products`, { headers: authHeaders() });
+    listData = await retryRes.json();
+    if (!retryRes.ok) {
+      console.warn("Printful store products still rate limited — serving the last catalog");
+      return storeProductsCache?.products || [];
+    }
+  }
 
   const products = listData.result || [];
   const detailed = await Promise.all(
     products.map(async (p: any) => {
+      const cacheKey = String(p.id);
+      const cachedDetail = detailCache.get(cacheKey);
+      if (cachedDetail && Date.now() - cachedDetail.at < DETAIL_CACHE_MS) return cachedDetail.product;
       try {
         const r = await fetch(`${PRINTFUL_BASE}/store/products/${p.id}`, { headers: authHeaders() });
         const d = await r.json();
@@ -111,7 +141,7 @@ export async function fetchStoreProducts() {
         variants.forEach((v: any) => {
           if (v.image && !images.includes(v.image)) images.push(v.image);
         });
-        return {
+        const product = {
           id: sp.id,
           name: sp.name,
           description: sp.description || "",
@@ -120,6 +150,8 @@ export async function fetchStoreProducts() {
           variants,
           fromPrice: prices.length ? Math.min(...prices) : 0,
         };
+        detailCache.set(cacheKey, { at: Date.now(), product });
+        return product;
       } catch {
         return null;
       }
@@ -127,6 +159,9 @@ export async function fetchStoreProducts() {
   );
   const resolved = detailed.filter(Boolean);
   if (resolved.length) storeProductsCache = { at: Date.now(), products: resolved };
+  // Nothing resolved (e.g. the detail calls were rate limited): keep serving the
+  // last catalog rather than emptying the storefront.
+  if (!resolved.length && storeProductsCache) return storeProductsCache.products;
   return resolved;
 }
 
