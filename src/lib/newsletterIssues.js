@@ -2,11 +2,21 @@ import IssueProductUpdate from '@/components/newsletter/IssueProductUpdate';
 import IssueWinterBliss from '@/components/newsletter/IssueWinterBliss';
 import IssueNovember2026 from '@/components/newsletter/IssueNovember2026';
 import IssueReviewsNov29 from '@/components/newsletter/IssueReviewsNov29';
+import IssueWinbackDec2 from '@/components/newsletter/IssueWinbackDec2';
 
 // Every newsletter issue the archive can render, newest first. Add an issue here
 // after writing its component and it appears on /newsletter-archive with no other
 // change needed.
 export const NEWSLETTER_ISSUES = [
+  {
+    slug: 'win-back-december-2-2026',
+    date: 'December 2, 2026',
+    title: 'We miss you, and here is 10% to prove it.',
+    summary: 'The three win-back emails that went to lapsed customers: 10% at 30 days, 15% at 60, 20% at 180.',
+    image: 'https://items-images-production.s3.us-west-2.amazonaws.com/files/b764a01145ba3e556049e4a6cd5e39b5333c599a/original.jpeg',
+    imageAlt: 'Flavor Isle cheeseburger',
+    Component: IssueWinbackDec2,
+  },
   {
     slug: 'reviews-november-29-2026',
     date: 'November 29, 2026',
