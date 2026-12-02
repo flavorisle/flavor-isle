@@ -13,7 +13,6 @@ import PullRefreshIndicator from '@/components/PullRefreshIndicator';
 import ProductDetailModal from '@/components/merch/ProductDetailModal';
 import MerchCartButton from '@/components/merch/MerchCartButton';
 import { useMerchCart } from '@/context/MerchCartContext';
-import { useToast } from '@/components/ui/use-toast';
 import { trackViewItemList, merchItemToGa4 } from '@/lib/ga4Ecommerce';
 
 const UNGROUPED = 'Other';
@@ -27,7 +26,6 @@ export default function Merch({ active = true }) {
   const [activeProduct, setActiveProduct] = useState(null);
   const [activeSuper, setActiveSuper] = useState('All');
   const { addItem, setIsCartOpen } = useMerchCart();
-  const { toast } = useToast();
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -106,9 +104,10 @@ export default function Merch({ active = true }) {
   const visibleSupers = activeSuper === 'All' ? supers : supers.filter((s) => s === activeSuper);
 
   const handleAdd = (item) => {
+    // The bag opens right here with the item in it, so that is the confirmation.
+    // A toast on top of it only sat over the bag's own Checkout button.
     addItem(item);
     setActiveProduct(null);
-    toast({ title: 'Added to bag', description: `${item.name} — ${item.variantName}` });
     setIsCartOpen(true);
   };
 
