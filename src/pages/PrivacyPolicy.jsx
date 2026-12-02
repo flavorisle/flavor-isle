@@ -166,11 +166,11 @@ const SECTIONS = [
     body: [
       {
         heading: 'Cookies',
-        text: 'We use essential cookies to keep your bag, remember your order type, and keep you signed in. We do not use cookies to sell your data to third parties.',
+        text: 'We use essential cookies to keep your bag, remember your order type, and keep you signed in. With your permission, we also use analytics and advertising cookies, including Google Analytics and the Meta Pixel, to understand how the site is used and to measure our advertising. If you choose "Decline" on the cookie banner, we do not set those cookies. We do not sell your data to third parties.',
       },
       {
         heading: 'Analytics',
-        text: 'We use event tracking to understand which menu items and order types are popular so we can improve the experience. This data is aggregated and never tied to your identity for marketing.',
+        text: 'We use Google Analytics to understand which pages, menu items and order types are popular so we can improve the experience. When you accept cookies and are signed in to a Google account with ads personalization turned on, Google may add general information such as age range and interests to that data. Google reports this only in aggregate and hides it when the number of visitors is too small to protect privacy, so we never see it tied to an individual person. You can turn off ads personalization in your Google account, or decline cookies on our site.',
       },
     ],
   },
