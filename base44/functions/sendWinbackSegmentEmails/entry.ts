@@ -108,10 +108,16 @@ function isInternalEmail(email) {
   return INTERNAL_EMAILS.has(email) || !isEmailableCustomer(email);
 }
 
-// First token of the name on their last order; 'friend' when there is none.
+// First token of the name on their last order, but only when it reads like a
+// person's first name: one word, a capital letter, then lowercase letters, an
+// apostrophe or a hyphen. A handle ("jrtoms07"), a company ("ACNBradG"), an
+// email or anything with digits falls back to 'friend' rather than greeting a
+// customer by a name that is not theirs.
+const FIRST_NAME = /^[A-Z][a-z'’-]{1,15}$/;
+
 function firstNameFor(name) {
   const token = String(name || '').trim().split(/\s+/)[0];
-  return token || 'friend';
+  return FIRST_NAME.test(token) ? token : 'friend';
 }
 
 // split/join, not replace, so a name containing $ can never be read as a
