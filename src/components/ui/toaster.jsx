@@ -12,7 +12,9 @@ export function Toaster() {
   const { toasts } = useToast();
 
   return (
-    <ToastProvider>
+    // label names the live region for screen readers; swipeDirection matches the
+    // viewport, which slides toasts out to the right.
+    <ToastProvider label="Notification" swipeDirection="right">
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
@@ -30,4 +32,4 @@ export function Toaster() {
       <ToastViewport />
     </ToastProvider>
   );
-} 
+}
