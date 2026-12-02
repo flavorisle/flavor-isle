@@ -509,7 +509,10 @@ export async function pushOrderToSquareAndKitchen(base44, order) {
     }
   }
 
-  await logSquareSyncAttempt(base44, order, squarePushed ? 'success' : 'skipped', squareOrderId, squarePushed ? null : (skipSquarePush ? 'Already pushed — emails continue' : squareError));
+  // A push Square refused is a FAILURE, not a skip: filing it as "skipped" hid
+  // every real rejection from the sync log (order #554668, Dec 1 2026).
+  const pushStatus = squarePushed ? 'success' : (squareError ? 'failed' : 'skipped');
+  await logSquareSyncAttempt(base44, order, pushStatus, squareOrderId, squarePushed ? null : (skipSquarePush ? 'Already pushed — emails continue' : squareError));
 
   // Staff alert email — INDEPENDENT dedupe via staff_alert_sent_at.
   // Fires exactly once regardless of whether this call did the Square push.
@@ -568,4 +571,8 @@ export async function pushOrderToSquareAndKitchen(base44, order) {
   if (isEmailableCustomer(order.customer_email)) {
     await sendConfirmationWithDedupe(base44, order, loyalty);
   }
+
+  // The caller gets the push outcome back, so it can report Square's own reason
+  // instead of a generic "Square has not received this order yet".
+  return { squareOrderId, squareError, skipped: skipSquarePush, pushed: squarePushed };
 }
