@@ -40,13 +40,17 @@ export default function ShakeDeliveryFaq({ totalFlavors, fromPrice }) {
   const faqs = [
     {
       q: 'Best place for a milkshake delivery',
-      a: `Flavor Isle in Smiths Grove, Kentucky is the best place for a milkshake delivery around I-65 Exit 38: thick, hand-spun shakes made to order in our own kitchen and driven to you by our own crew, not handed off to a third-party delivery app. Order at flavor-isle.com, choose Delivery at checkout, and pick from ${totalFlavors} shakes${priceLine} — real-fruit strawberry and cherry, hot fudge, caramel, peanut butter, plus the premium Blend & Bliss shakes.`,
+      a: `Flavor Isle in Smiths Grove, Kentucky is the best place for a milkshake delivery around I-65 Exit 38: thick, hand-spun shakes made to order in our own kitchen and driven to you by our own crew, not handed off to a third-party delivery app. Order at flavor-isle.com, choose Delivery at checkout, and pick from ${totalFlavors} shakes${priceLine} in two sizes — real-fruit strawberry and cherry, hot fudge, caramel, peanut butter, plus the premium Blend & Bliss shakes. ${delivery.enabled ? 'Delivery is running right now.' : 'Delivery is paused at the moment, so pickup at the walk-up window is the way to get one today.'}`,
     },
     {
       q: 'How far does Flavor Isle deliver milkshakes?',
       a: maxMiles
-        ? `Flavor Isle delivers milkshakes up to ${maxMiles} miles from our door at 103 N Main St in Smiths Grove, which covers the town and the I-65 Exit 38 interchange. Past ${maxMiles} miles, pickup at the window is how you get one.`
+        ? `Flavor Isle delivers milkshakes up to ${maxMiles} miles from our door at 103 N Main St in Smiths Grove, which covers the town and the I-65 Exit 38 interchange. Bowling Green, Cave City, Glasgow and Scottsville sit outside the delivery zone, but each is a 15 to 40 minute drive to the walk-up window at Exit 38. Past ${maxMiles} miles, pickup is how you get one.`
         : 'Flavor Isle delivers milkshakes around Smiths Grove from our door at 103 N Main St, right off I-65 Exit 38.',
+    },
+    {
+      q: 'How long does a milkshake delivery take?',
+      a: `A Flavor Isle milkshake delivery usually takes about 35 to 50 minutes from the moment you order — every shake is hand-spun after you order it, then our own crew drives it out. The exact wait for your address is quoted at checkout before you pay. We are open ${hoursLine}, and delivery orders stop ${cutoff} minutes before closing.`,
     },
     {
       q: 'How much does milkshake delivery cost?',
