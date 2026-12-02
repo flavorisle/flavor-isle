@@ -53,7 +53,7 @@ const BODY_D30 = `
       <div style="text-align:center;margin:8px 0 26px;"><a href="https://flavor-isle.com/menu" style="display:inline-block;background:#C0392B;color:#fff;font-family:'Oswald',Arial,sans-serif;letter-spacing:2px;text-decoration:none;padding:18px 44px;border-radius:999px;font-size:18px;">Order now &rarr;</a></div>
       <p style="color:#141414;font-size:15px;margin:0 0 20px;line-height:1.6;">Open every day until 7. 103 N Main St in Smiths Grove, 0.7 miles off I-65 Exit 38.</p>
       <p style="color:#141414;font-size:16px;margin:0 0 4px;">Come hungry,</p><p style="color:#141414;font-size:16px;margin:0;">Smashie and the Flavor Isle crew</p>
-      <p style="color:#999;font-size:12px;margin:22px 0 0;line-height:1.5;">You are getting this because you have ordered from Flavor Isle before. Do not want these emails? <a href="https://flavor-isle.com/unsubscribe?token=PERSONAL_LINK" style="color:#999;text-decoration:underline;">Unsubscribe</a>.</p>
+      <p style="color:#999;font-size:12px;margin:22px 0 0;line-height:1.5;">You are getting this because you purchased from flavor-isle.com or in store. Do not want these emails? <a href="https://flavor-isle.com/unsubscribe?token=PERSONAL_LINK" style="color:#999;text-decoration:underline;">Unsubscribe</a>.</p>
     `;
 
 const BODY_D60 = `
@@ -72,7 +72,7 @@ const BODY_D60 = `
       <div style="text-align:center;margin:8px 0 26px;"><a href="https://flavor-isle.com/menu" style="display:inline-block;background:#C0392B;color:#fff;font-family:'Oswald',Arial,sans-serif;letter-spacing:2px;text-decoration:none;padding:18px 44px;border-radius:999px;font-size:18px;">Order now &rarr;</a></div>
       <p style="color:#141414;font-size:15px;margin:0 0 20px;line-height:1.6;">Open every day until 7. 103 N Main St in Smiths Grove, 0.7 miles off I-65 Exit 38.</p>
       <p style="color:#141414;font-size:16px;margin:0 0 4px;">Come hungry,</p><p style="color:#141414;font-size:16px;margin:0;">Smashie and the Flavor Isle crew</p>
-      <p style="color:#999;font-size:12px;margin:22px 0 0;line-height:1.5;">You are getting this because you have ordered from Flavor Isle before. Do not want these emails? <a href="https://flavor-isle.com/unsubscribe?token=PERSONAL_LINK" style="color:#999;text-decoration:underline;">Unsubscribe</a>.</p>
+      <p style="color:#999;font-size:12px;margin:22px 0 0;line-height:1.5;">You are getting this because you purchased from flavor-isle.com or in store. Do not want these emails? <a href="https://flavor-isle.com/unsubscribe?token=PERSONAL_LINK" style="color:#999;text-decoration:underline;">Unsubscribe</a>.</p>
     `;
 
 const BODY_D180 = `
@@ -91,7 +91,7 @@ const BODY_D180 = `
       <div style="text-align:center;margin:8px 0 26px;"><a href="https://flavor-isle.com/menu" style="display:inline-block;background:#C0392B;color:#fff;font-family:'Oswald',Arial,sans-serif;letter-spacing:2px;text-decoration:none;padding:18px 44px;border-radius:999px;font-size:18px;">Order now &rarr;</a></div>
       <p style="color:#141414;font-size:15px;margin:0 0 20px;line-height:1.6;">Open every day until 7. 103 N Main St in Smiths Grove, 0.7 miles off I-65 Exit 38.</p>
       <p style="color:#141414;font-size:16px;margin:0 0 4px;">Come hungry,</p><p style="color:#141414;font-size:16px;margin:0;">Smashie and the Flavor Isle crew</p>
-      <p style="color:#999;font-size:12px;margin:22px 0 0;line-height:1.5;">You are getting this because you have ordered from Flavor Isle before. Do not want these emails? <a href="https://flavor-isle.com/unsubscribe?token=PERSONAL_LINK" style="color:#999;text-decoration:underline;">Unsubscribe</a>.</p>
+      <p style="color:#999;font-size:12px;margin:22px 0 0;line-height:1.5;">You are getting this because you purchased from flavor-isle.com or in store. Do not want these emails? <a href="https://flavor-isle.com/unsubscribe?token=PERSONAL_LINK" style="color:#999;text-decoration:underline;">Unsubscribe</a>.</p>
     `;
 
 const BODIES = { d30: BODY_D30, d60: BODY_D60, d180: BODY_D180 };
