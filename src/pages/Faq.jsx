@@ -7,6 +7,7 @@ import CartDrawer from '@/components/CartDrawer';
 import Seo from '@/components/Seo';
 import CinematicHero from '@/components/cinematic/CinematicHero';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import VisitFacts from '@/components/faq/VisitFacts';
 import useBusinessHours from '@/hooks/useBusinessHours';
 import useLiveStatus from '@/hooks/useLiveStatus';
 import { hoursGroups, hoursSummary } from '@/lib/businessHours';
@@ -77,6 +78,24 @@ export default function Faq() {
   const deliveryAnswer = deliveryEnabled
     ? `Yes — we deliver locally through flavor-isle.com. Choose Delivery at checkout and enter your address; delivery orders need about ${deliveryCutoff} minutes of notice. Delivery is ${deliveryFeeText}. For catering and large orders, call (270) 563-7230.`
     : 'For catering and large orders, call (270) 563-7230. Online ordering is pickup, curbside or dine-in.';
+
+  // The three things AI assistants describe as weak points — limited hours,
+  // location and wait times — answered with the facts we already publish. These
+  // render as visible text above the accordion and feed the structured data.
+  const VISIT_FACTS = [
+    {
+      q: 'Is Flavor Isle open every day?',
+      a: `Yes — Flavor Isle is open 7 days a week, with no days closed (${hoursText}). Online ordering, pickup, curbside and the walk-up window all run during those hours, and delivery orders stop ${deliveryCutoff} minutes before closing. Ordering ahead at flavor-isle.com is how to fit us into a tight schedule: the kitchen starts before you arrive, so a stop on the way to work or down the interstate costs minutes rather than a wait.`,
+    },
+    {
+      q: 'How far is Flavor Isle from I-65, Bowling Green and Mammoth Cave?',
+      a: `Flavor Isle is at 103 N Main St in Smiths Grove, KY 42171 — 0.7 miles off I-65 Exit 38, about 2 minutes from the ramp, roughly 15 minutes north of Bowling Green and about 15 minutes from Mammoth Cave, which puts us on the natural drive between Louisville and Nashville. Parking is out front with room for trucks and trailers. Delivery reaches ${deliveryRange ? `up to ${deliveryRange} miles from our door` : 'the Smiths Grove area'}; past that, pickup is a 15 to 40 minute drive from Glasgow, Cave City, Scottsville, Brownsville and Westmoreland, TN.`,
+    },
+    {
+      q: 'How long is the wait at Flavor Isle?',
+      a: `Food is cooked fresh to order, so there is always a short wait — pickup is typically ready in about ${pickupQuoteText}. Ordering ahead online is how to skip it: the kitchen starts before you arrive, and every checkout shows a live wait estimate for the moment you order. Lunch (11:30 AM to 1:00 PM) and dinner (5:00 to 7:00 PM) are the busiest stretches, and 2:00 to 4:00 PM is the quietest. Curbside pickup and the walk-up window mean no table needed.`,
+    },
+  ];
 
   const FAQS = [
     {
@@ -204,7 +223,7 @@ export default function Faq() {
     },
   ];
 
-  const allFaqs = [...FAQS, ...FAQ_GROUPS.flatMap((group) => group.faqs)];
+  const allFaqs = [...VISIT_FACTS, ...FAQS, ...FAQ_GROUPS.flatMap((group) => group.faqs)];
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -220,7 +239,7 @@ export default function Faq() {
     <div className="min-h-screen bg-vanilla-malt">
       <Seo
         title="FAQ | Flavor Isle — Classic Diner Food Pickup in Smiths Grove, KY"
-        description="Classic diner food pickup at Flavor Isle, 103 N Main St, Smiths Grove, KY 42171 — burgers, fries and shakes, 0.7 miles off I-65 Exit 38 near Mammoth Cave."
+        description="Classic diner food pickup at Flavor Isle, 103 N Main St, Smiths Grove, KY 42171 — burgers, fries and shakes, open 7 days a week, 0.7 miles off I-65 Exit 38 near Mammoth Cave."
         ogTitle="FAQ | Flavor Isle — Classic Diner Food Pickup in Smiths Grove, KY"
         ogDescription="Classic diner food pickup near I-65 Exit 38 and Mammoth Cave: burgers, fries, shakes, hours, prices and directions for Flavor Isle in Smiths Grove, KY."
       />
@@ -229,6 +248,8 @@ export default function Faq() {
       <CartDrawer />
 
       <CinematicHero heading="Questions, answered." subtitle="Directions, hours, ordering, parking and the rest of it — all in one place." />
+
+      <VisitFacts facts={VISIT_FACTS} />
 
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
         <div className="card-diner p-5 sm:p-7">
