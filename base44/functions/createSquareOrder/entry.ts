@@ -512,7 +512,11 @@ export default async function(req) {
         ...(orderTaxes.length > 0 ? { taxes: orderTaxes } : {}),
         ...(serviceCharges.length > 0 ? { service_charges: serviceCharges } : {}),
         metadata: {
-          customer_email: customer.email,
+          // Square rejects the whole order when a metadata value is blank
+          // (400 MISSING_REQUIRED_PARAMETER on order.metadata[customer_email]),
+          // which is every phone/chat order taken without an email. Send the
+          // address only when there is a real one.
+          ...(normalizedEmail ? { customer_email: normalizedEmail } : {}),
           order_source: 'flavor-isle-website',
           order_type: orderType,
           ...(orderId ? { app_order_id: orderId } : {}),
