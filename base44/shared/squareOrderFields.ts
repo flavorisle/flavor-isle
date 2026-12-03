@@ -40,6 +40,14 @@ export function squareOrderFields(so, customer) {
     normalized_phone: normalizePhone(phone),
     tip: cents(so?.total_tip_money),
     discount: cents(so?.total_discount_money),
+    // Issue #397: which discount the register actually applied, by name, so a
+    // counter-side win-back redemption can be matched to its code. Names only —
+    // Order.discount above stays the single source for the dollar amount, and
+    // none of this reaches a kitchen ticket.
+    discount_name: (so?.discounts || [])
+      .map((d) => String(d?.name || '').trim() || (d?.catalog_object_id ? `catalog:${d.catalog_object_id}` : ''))
+      .filter(Boolean)
+      .join(', '),
     subtotal: so?.net_amounts?.total_money?.amount != null
       ? cents(so.net_amounts.total_money)
       : lineGrossCents / 100,

@@ -74,6 +74,10 @@
       "type": "number",
       "default": 0
     },
+    "discount_name": {
+      "type": "string",
+      "description": "Square discount name(s) the register applied, comma separated (e.g. WEMISSYOU30); 'catalog:<id>' when Square returns only the catalog id. Written by the Square order sync (issue #397) so a counter-side win-back redemption can be matched to its code. Names only - Order.discount carries the dollar amount. Never printed on a kitchen ticket."
+    },
     "promo_code": {
       "type": "string",
       "description": "Win-back promo code used at online checkout (issue #325 Part 3), stored uppercase. Recorded so the per-customer limit can be counted; never printed on a kitchen ticket."
