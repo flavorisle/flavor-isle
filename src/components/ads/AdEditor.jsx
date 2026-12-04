@@ -132,7 +132,7 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
       ) : null}
 
       <div className="space-y-3">
-        <span className={label}>Photo cards</span>
+        <span className={label}>{board ? 'Flavors' : 'Photo cards'}</span>
         {board ? (
           <>
             {(draft.items || []).map((it, i) => (

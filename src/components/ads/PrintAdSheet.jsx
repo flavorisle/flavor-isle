@@ -358,8 +358,8 @@ function BoardSheet({ ad, sheetId }) {
             style={{
               border: `2px solid ${t.ink}`, borderRadius: 999, padding: '7px 16px', fontSize: 12,
               fontWeight: 900, letterSpacing: '.16em',
-              background: i % 2 === 0 ? t.ink : 'transparent',
-              color: i % 2 === 0 ? t.paper : t.ink,
+              background: i % 2 === 1 ? t.ink : 'transparent',
+              color: i % 2 === 1 ? t.paper : t.ink,
             }}
           >
             {c}
