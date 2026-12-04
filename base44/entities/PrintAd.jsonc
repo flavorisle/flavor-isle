@@ -10,7 +10,8 @@
       "type": "string",
       "enum": [
         "classic",
-        "poster"
+        "poster",
+        "board"
       ],
       "default": "poster"
     },

@@ -6,7 +6,7 @@ import AdminNav from '@/components/admin/AdminNav';
 import PrintAdSheet from '@/components/ads/PrintAdSheet';
 import AdPaperPreview from '@/components/ads/AdPaperPreview';
 import AdEditor from '@/components/ads/AdEditor';
-import { blankPoster, SEED_ADS } from '@/lib/printAds';
+import { blankPoster, BLISS_BOARD, SEED_ADS } from '@/lib/printAds';
 import useAdOutput from '@/hooks/useAdOutput';
 import { Printer, FileDown, Plus, Copy, Trash2, Save, Loader2, Megaphone } from 'lucide-react';
 
@@ -22,6 +22,7 @@ export default function AdminAds() {
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const seeded = useRef(false);
+  const boardSeeded = useRef(false);
   const { outputBusy, pdfDownload, printAd, downloadPdf } = useAdOutput(draft, setNote);
 
   const load = async () => {
@@ -32,6 +33,16 @@ export default function AdminAds() {
       setAds(made);
       setDraft(made[0]);
       return made;
+    }
+    // The table is never empty for long, so the empty-table seed above can never
+    // add the flavor board. Seed it once, on its own, only when no board exists.
+    if (!rows.some((a) => a.layout === 'board') && !boardSeeded.current) {
+      boardSeeded.current = true;
+      const made = await base44.entities.PrintAd.create(BLISS_BOARD);
+      const next = [...rows, made];
+      setAds(next);
+      if (!draft) setDraft(made);
+      return next;
     }
     setAds(rows);
     if (!draft && rows.length) setDraft(rows[0]);

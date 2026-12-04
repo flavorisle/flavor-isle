@@ -51,7 +51,11 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
     one_liners[i] = { ...(one_liners[i] || {}), ...patch };
     set({ one_liners });
   };
+  const addItem = () => set({ items: [...(draft.items || []), { name: '', price: '', photo: '', note: '' }] });
+  const removeItem = (i) => set({ items: (draft.items || []).filter((_, idx) => idx !== i) });
   const poster = draft.layout === 'poster';
+  const board = draft.layout === 'board';
+  const detailed = poster || board;
 
   return (
     <div className="space-y-5">
@@ -62,6 +66,7 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
         <Field title="Layout">
           <select className={input} value={draft.layout || 'poster'} onChange={(e) => set({ layout: e.target.value })}>
             <option value="poster">Poster</option>
+            <option value="board">Flavor board</option>
             <option value="classic">Classic flyer</option>
           </select>
         </Field>
@@ -100,7 +105,7 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
         <input className={input} value={draft.subhead || ''} onChange={(e) => set({ subhead: e.target.value })} />
       </Field>
 
-      {poster ? (
+      {detailed ? (
         <>
           <Field title="Highlight inside the subhead" hint="This exact phrase prints on a gold block. Leave blank for none.">
             <input className={input} value={draft.subhead_highlight || ''} onChange={(e) => set({ subhead_highlight: e.target.value })} />
@@ -128,32 +133,58 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
 
       <div className="space-y-3">
         <span className={label}>Photo cards</span>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="rounded-xl border border-obsidian-roast/10 p-3 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <input className={input} placeholder="Item name" value={(draft.items?.[i]?.name) || ''} onChange={(e) => setItem(i, { name: e.target.value })} />
-              <input className={input} placeholder="Price" value={(draft.items?.[i]?.price) || ''} onChange={(e) => setItem(i, { price: e.target.value })} />
+        {board ? (
+          <>
+            {(draft.items || []).map((it, i) => (
+              <div key={i} className="rounded-xl border border-obsidian-roast/10 p-3 space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input className={input} placeholder="Item name" value={it.name || ''} onChange={(e) => setItem(i, { name: e.target.value })} />
+                  <input className={input} placeholder="Price" value={it.price || ''} onChange={(e) => setItem(i, { price: e.target.value })} />
+                </div>
+                <PhotoPicker value={it.photo} onChange={(v) => setItem(i, { photo: v })} menuItems={menuItems} />
+                <button type="button" onClick={() => removeItem(i)} className="text-[11px] font-bold uppercase tracking-[0.14em] text-midnight-cherry hover:underline">
+                  Remove
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addItem}
+              className="rounded-full border border-obsidian-roast/20 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-obsidian-roast hover:bg-obsidian-roast/5"
+            >
+              Add flavor
+            </button>
+          </>
+        ) : (
+          [0, 1, 2].map((i) => (
+            <div key={i} className="rounded-xl border border-obsidian-roast/10 p-3 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input className={input} placeholder="Item name" value={(draft.items?.[i]?.name) || ''} onChange={(e) => setItem(i, { name: e.target.value })} />
+                <input className={input} placeholder="Price" value={(draft.items?.[i]?.price) || ''} onChange={(e) => setItem(i, { price: e.target.value })} />
+              </div>
+              <PhotoPicker value={draft.items?.[i]?.photo} onChange={(v) => setItem(i, { photo: v })} menuItems={menuItems} />
+              {!poster ? (
+                <textarea className={input} rows={2} placeholder="Description" value={(draft.items?.[i]?.note) || ''} onChange={(e) => setItem(i, { note: e.target.value })} />
+              ) : null}
             </div>
-            <PhotoPicker value={draft.items?.[i]?.photo} onChange={(v) => setItem(i, { photo: v })} menuItems={menuItems} />
-            {!poster ? (
-              <textarea className={input} rows={2} placeholder="Description" value={(draft.items?.[i]?.note) || ''} onChange={(e) => setItem(i, { note: e.target.value })} />
-            ) : null}
-          </div>
-        ))}
+          ))
+        )}
       </div>
+
+      {detailed ? (
+        <div className="space-y-3">
+          <span className={label}>One-liners</span>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid grid-cols-[110px_1fr] gap-2">
+              <input className={input} placeholder="Label" value={(draft.one_liners?.[i]?.label) || ''} onChange={(e) => setLine(i, { label: e.target.value })} />
+              <input className={input} placeholder="Line" value={(draft.one_liners?.[i]?.text) || ''} onChange={(e) => setLine(i, { text: e.target.value })} />
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {poster ? (
         <>
-          <div className="space-y-3">
-            <span className={label}>One-liners</span>
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="grid grid-cols-[110px_1fr] gap-2">
-                <input className={input} placeholder="Label" value={(draft.one_liners?.[i]?.label) || ''} onChange={(e) => setLine(i, { label: e.target.value })} />
-                <input className={input} placeholder="Line" value={(draft.one_liners?.[i]?.text) || ''} onChange={(e) => setLine(i, { text: e.target.value })} />
-              </div>
-            ))}
-          </div>
-
           <div className="grid grid-cols-2 gap-3">
             <Field title="Stamp, top line">
               <input className={input} value={draft.badge_top || ''} onChange={(e) => set({ badge_top: e.target.value })} />
@@ -181,11 +212,13 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
             </Field>
           </div>
         </>
-      ) : (
+      ) : null}
+
+      {draft.layout === 'classic' ? (
         <Field title="Plus line" hint="Prints as PLUS: followed by this text.">
           <textarea className={input} rows={3} value={draft.plus_line || ''} onChange={(e) => set({ plus_line: e.target.value })} />
         </Field>
-      )}
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3">
         <Field title="Order line">
@@ -205,7 +238,7 @@ export default function AdEditor({ draft, setDraft, menuItems }) {
         </Field>
       </div>
 
-      {poster ? (
+      {detailed ? (
         <div className="grid grid-cols-[1fr_auto] gap-3 items-end">
           <Field title="QR code opens">
             <input className={input} value={draft.qr_target || ''} onChange={(e) => set({ qr_target: e.target.value })} placeholder="https://flavor-isle.com/milkshakes" />

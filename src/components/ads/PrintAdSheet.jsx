@@ -300,6 +300,152 @@ function ClassicSheet({ ad, sheetId }) {
   );
 }
 
+/* ------------------------------------------------------------------- board */
+
+function BoardSheet({ ad, sheetId }) {
+  const t = themeOf(ad.theme);
+  const businessHours = useBusinessHours();
+  const groups = hoursGroups(businessHours);
+  const items = ad.items || [];
+  const lines = (ad.one_liners || []).slice(0, 3);
+  const photos = items.filter((i) => i.photo).slice(0, 4);
+  const sub = ad.subhead || '';
+  const hi = ad.subhead_highlight || '';
+  const at = hi ? sub.indexOf(hi) : -1;
+
+  return (
+    <div
+      id={sheetId}
+      data-ad-artwork=""
+      style={{
+        width: '8.5in', height: '11in', overflow: 'hidden', background: t.paper, color: t.ink,
+        display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative', lineHeight: 1.4,
+        WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact',
+      }}
+    >
+      {/* top bar */}
+      <div style={{ background: t.ink, color: t.paper, padding: '12px 30px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+          <span className="ad-bebas" style={{ fontSize: 30, letterSpacing: '.06em', lineHeight: 1 }}>FLAVOR ISLE</span>
+          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.22em', color: t.gold }}>BURGERS &middot; FRIES &middot; SHAKES</span>
+        </div>
+        <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.24em', opacity: 0.82 }}>103 N MAIN ST &middot; SMITHS GROVE, KY &middot; EST. 1964</div>
+      </div>
+
+      {/* hero */}
+      <div style={{ padding: '14px 30px 0', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: t.accent, fontSize: 10.5, fontWeight: 800, letterSpacing: '.2em', marginBottom: 10 }}>
+          <span style={{ height: 2, background: t.accent, flex: 1, minWidth: 16, opacity: 0.55 }} />
+          <span style={{ textAlign: 'center' }}>{ad.kicker || ''}</span>
+          <span style={{ height: 2, background: t.accent, flex: 1, minWidth: 16, opacity: 0.55 }} />
+        </div>
+        <div className="ad-bebas" style={{ fontSize: 80, lineHeight: 1.02, letterSpacing: '.005em' }}>
+          {ad.title ? <div style={{ color: t.ink }}>{ad.title}</div> : null}
+          {ad.title_accent ? <div style={{ color: t.accent, textShadow: `2px 2px 0 ${t.ink}` }}>{ad.title_accent}</div> : null}
+        </div>
+        {sub ? (
+          <p style={{ margin: '8px 0 0', fontSize: 22, fontWeight: 800, lineHeight: 1.3, color: t.ink }}>
+            {at >= 0 ? <>{sub.slice(0, at)}<span style={{ background: t.gold, padding: '0 5px', boxDecorationBreak: 'clone' }}>{hi}</span>{sub.slice(at + hi.length)}</> : sub}
+          </p>
+        ) : null}
+      </div>
+
+      {/* chips + price */}
+      <div style={{ padding: '10px 30px 0', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        {(ad.chips || []).map((c, i) => (
+          <div
+            key={`${c}-${i}`}
+            style={{
+              border: `2px solid ${t.ink}`, borderRadius: 999, padding: '7px 16px', fontSize: 12,
+              fontWeight: 900, letterSpacing: '.16em',
+              background: i % 2 === 0 ? t.ink : 'transparent',
+              color: i % 2 === 0 ? t.paper : t.ink,
+            }}
+          >
+            {c}
+          </div>
+        ))}
+        <div className="ad-bebas" style={{ marginLeft: 'auto', fontSize: 40, lineHeight: 1, color: t.ink }}>
+          {ad.price_line || ''}
+          {ad.price_note ? (
+            <small style={{ fontFamily: 'Nunito, sans-serif', fontSize: 10, fontWeight: 800, letterSpacing: '.12em', opacity: 0.7, marginLeft: 6 }}>
+              {ad.price_note}
+            </small>
+          ) : null}
+        </div>
+      </div>
+
+      {/* flavor board, column-major: first half down the left, second half down the right */}
+      {items.length > 0 ? (
+        <div
+          style={{
+            padding: '9px 30px 0', display: 'grid', gridTemplateColumns: '1fr 1fr', gridAutoFlow: 'column',
+            gridTemplateRows: `repeat(${Math.ceil(items.length / 2)}, auto)`, gap: '7px 10px', flexShrink: 0,
+          }}
+        >
+          {items.map((m, i) => (
+            <div
+              key={`${m.name}-${i}`}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                border: `1.5px solid ${t.ink}28`, background: '#ffffff', borderRadius: 9, padding: '0 12px', height: 44,
+              }}
+            >
+              <span className="ad-bebas" style={{ fontSize: 22, lineHeight: 1.2, letterSpacing: '.02em' }}>{m.name}</span>
+              <span className="ad-bebas" style={{ fontSize: 17, lineHeight: 1.2, color: t.accent, whiteSpace: 'nowrap' }}>{m.price}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {/* photo band */}
+      {photos.length > 0 ? (
+        <div style={{ padding: '10px 30px 0', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, flexShrink: 0 }}>
+          {photos.map((m, i) => (
+            <div key={`${m.name}-${i}`} style={{ borderRadius: 10, overflow: 'hidden', background: '#ffffff', border: `1.5px solid ${t.ink}28` }}>
+              <div style={{ height: 80, overflow: 'hidden' }}>
+                <img src={m.photo} alt={m.name} width="600" height="600" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </div>
+              <div className="ad-bebas" style={{ fontSize: 13, lineHeight: 1.2, padding: '5px 8px 6px', textAlign: 'center', letterSpacing: '.04em' }}>{m.name}</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {/* one-liners */}
+      {lines.length > 0 ? (
+        <div style={{ margin: '10px 30px 0', background: t.ink, color: t.paper, borderRadius: 12, padding: '10px 18px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, flexShrink: 0 }}>
+          {lines.map((l, i) => (
+            <div key={i}>
+              <span style={{ display: 'block', fontSize: 9, fontWeight: 900, letterSpacing: '.2em', color: t.gold, marginBottom: 4 }}>{l.label}</span>
+              <div style={{ fontSize: 12.5, fontWeight: 800, lineHeight: 1.25 }}>{l.text}</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {/* footer */}
+      <div style={{ flexShrink: 0, background: t.accent, color: t.onAccent, padding: '13px 30px', display: 'flex', alignItems: 'center', gap: 18 }}>
+        {ad.show_qr ? (
+          <div style={{ background: '#ffffff', padding: 6, borderRadius: 8, width: 108, height: 108, flex: 'none' }}>
+            <img src={qrUrl(ad.qr_target || ad.cta_url)} alt="QR code to order online" width="600" height="600" style={{ width: '100%', height: '100%', display: 'block' }} />
+          </div>
+        ) : null}
+        <div style={{ flex: 1 }}>
+          <span style={{ fontFamily: 'Nunito, sans-serif', fontSize: 11, fontWeight: 900, letterSpacing: '.2em', display: 'block', marginBottom: 4, color: t.gold }}>{ad.footer_headline || ''}</span>
+          <div className="ad-bebas" style={{ fontSize: 33, lineHeight: 1.15 }}>{ad.cta_headline || ad.cta_url || ''}</div>
+          <div style={{ fontSize: 14, fontWeight: 900, marginTop: 6, letterSpacing: '.04em' }}>{ad.footer_note || ''}</div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: 11, letterSpacing: '.16em', color: t.gold, fontWeight: 900, marginBottom: 2 }}>OPEN</div>
+          <HoursLines groups={groups} size={10.5} />
+        </div>
+      </div>
+      <div style={{ height: 6, background: t.gold, flex: 'none' }} />
+    </div>
+  );
+}
+
 export default function PrintAdSheet({ ad, sheetId = 'ad-sheet' }) {
   if (!ad) return null;
   return (
@@ -307,7 +453,9 @@ export default function PrintAdSheet({ ad, sheetId = 'ad-sheet' }) {
       <style>{FONTS}</style>
       {ad.layout === 'classic'
         ? <ClassicSheet ad={ad} sheetId={sheetId} />
-        : <PosterSheet ad={ad} sheetId={sheetId} />}
+        : ad.layout === 'board'
+          ? <BoardSheet ad={ad} sheetId={sheetId} />
+          : <PosterSheet ad={ad} sheetId={sheetId} />}
     </>
   );
 }
