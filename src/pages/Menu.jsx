@@ -599,7 +599,14 @@ export default function Menu() {
               {blissRow && blissRow.items.length > 0 && (
                 <div id="menu-cat-BlendBliss" className="mt-10">
                   <div className="flex items-center gap-4 mb-5">
-                    <h3 className="font-heading text-xl text-obsidian-roast whitespace-nowrap">Blend &amp; Bliss</h3>
+                    <div>
+                      <h3 className="font-heading text-xl text-obsidian-roast whitespace-nowrap">{categoryLabel(blissRow.key, renames)}</h3>
+                      {categorySubtitle(blissRow.key, renames, subtitles) && (
+                        <p className="font-body text-[14px] sm:text-[15px] mt-1" style={{ color: '#6B7280' }}>
+                          {categorySubtitle(blissRow.key, renames, subtitles)}
+                        </p>
+                      )}
+                    </div>
                     <div className="flex-1 h-px bg-border" />
                     <span className="text-sm text-muted-foreground">{blissRow.items.length} item{blissRow.items.length !== 1 ? 's' : ''}</span>
                   </div>
