@@ -358,6 +358,11 @@ export default function Menu() {
   // Keep the Shake Isle page intact while showing its orderable shakes and malt on the menu.
   const SHAKE_KEY = 'Whirl & Twirl';
 
+  // The premium Blend & Bliss shakes belong inside the Shake Isle section as
+  // their own carousel instead of a separate menu row, so the section holds the
+  // hand-spun flavors first and the Bliss shakes directly beneath them.
+  const BLISS_KEY_RE = /blend\s*&\s*bliss/i;
+
   // Items matching the search, excluding hidden categories.
   const visibleItems = items.filter((item) => {
     const key = itemCategoryKey(item);
@@ -391,6 +396,9 @@ export default function Menu() {
   // (Old-Fashioned Burgers, which leads the admin sort order). Matched on the
   // category key, not the label, so an admin rename does not move it.
   const burgerRowKey = (search ? null : (rows.find((r) => /burger/i.test(r.key)) || {}).key) || null;
+
+  // Blend & Bliss renders nested inside the Shake Isle section when that row exists.
+  const blissRow = (search ? null : rows.find((r) => BLISS_KEY_RE.test(r.key))) || null;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--vanilla-malt)' }}>
@@ -566,6 +574,7 @@ export default function Menu() {
 
         <div className="space-y-12">
             {rows.map(({ key, items: rowItems, isShakeBanner }) =>
+          BLISS_KEY_RE.test(key) && rows.some((r) => r.isShakeBanner) ? null :
           isShakeBanner ? (
             <div key={key} id={`menu-cat-${key.replace(/[^a-zA-Z0-9]/g, '')}`} className="cv-section">
               <div className="flex items-center gap-4 mb-5">
@@ -587,6 +596,22 @@ export default function Menu() {
                   </div>
                 ))}
               </div>
+              {blissRow && blissRow.items.length > 0 && (
+                <div id="menu-cat-BlendBliss" className="mt-10">
+                  <div className="flex items-center gap-4 mb-5">
+                    <h3 className="font-heading text-xl text-obsidian-roast whitespace-nowrap">Blend &amp; Bliss</h3>
+                    <div className="flex-1 h-px bg-border" />
+                    <span className="text-sm text-muted-foreground">{blissRow.items.length} item{blissRow.items.length !== 1 ? 's' : ''}</span>
+                  </div>
+                  <div className="flex gap-6 overflow-x-auto scrollbar-hide pb-2 snap-x">
+                    {blissRow.items.map((item) => (
+                      <div key={item.id} id={`menu-item-${item.id}`} className="snap-start flex-shrink-0 w-80 sm:w-96">
+                        <MenuRow item={item} autoOpen={item.id === focusItemId} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
           <div key={key} id={`menu-cat-${key.replace(/[^a-zA-Z0-9]/g, '')}`} className="cv-section">
