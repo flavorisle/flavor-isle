@@ -12,6 +12,9 @@ const TITLES = {
   kaitlin: 'Burgerista™',
   kaitlyn: 'Burgerista™',
   shelvie: 'Shakerista™',
+  jessica: 'Burgerista™',
+  brittany: 'Flavorista™',
+  emily: 'Shakerista™',
 };
 
 export function crewTitle(firstName) {

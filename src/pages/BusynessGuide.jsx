@@ -5,6 +5,8 @@ import { base44 } from '@/api/base44Client';
 import useLiveStatus from '@/hooks/useLiveStatus';
 import { BUSYNESS_STAGES } from '@/lib/busynessStages';
 import OrderStatusStages from '@/components/OrderStatusStages';
+import CrewOnDuty from '@/components/CrewOnDuty';
+import RistaGuide from '@/components/RistaGuide';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Seo from '@/components/Seo';
@@ -97,6 +99,12 @@ export default function BusynessGuide() {
             </p>
           )}
         </div>
+
+        {/* Who is working right now (issue #398) */}
+        <CrewOnDuty open={!isClosed} />
+
+        {/* What the crew titles mean (issue #398) */}
+        <RistaGuide />
 
         {/* Level breakdown */}
         <h2 className="font-heading text-xl text-obsidian-roast mb-4">The four kitchen levels</h2>
