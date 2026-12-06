@@ -269,6 +269,14 @@ function MenuRow({ item, autoOpen }) {
   );
 }
 
+// Real Google reviews under the Kentucky burger copy. Approved by Wesley Nov 14, 2026 (issue #295). Additions only.
+const menuReviews = [
+  { label: 'A chef passing thru', quote: 'I’m a chef myself, absolutely TOP 3 burgers I’ve ever had in my life including ones I make myself. Mushroom swiss burger was to die for.' },
+  { label: 'Tony Houchens', quote: 'Best cheeseburgers and milkshakes in Kentucky!!!! ❤️' },
+  { label: 'Virginia Brown', quote: 'Best fries and cheeseburgers in Kentucky' },
+  { label: 'Chad Cuba', quote: 'Best cheeseburger on the planet hands down. What an awesome little place. Friendly staff, neat little spot with the best cheeseburger I\'ve ever had in my life!!' },
+];
+
 export default function Menu() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -467,15 +475,17 @@ export default function Menu() {
           Hand-patted since 1964 and called the best burgers in Kentucky by people who took the exit to find out. If you are hunting the best burger near I-65 in Kentucky, Exit 38 puts you in our parking lot two minutes after you leave the interstate.
         </p>
         {/* Real Google reviews under the Kentucky burger copy. Approved by Wesley Nov 14, 2026 (issue #295). Additions only. */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: 'A chef passing thru', quote: 'I’m a chef myself, absolutely TOP 3 burgers I’ve ever had in my life including ones I make myself. Mushroom swiss burger was to die for.' },
-            { label: 'Tony Houchens', quote: 'Best cheeseburgers and milkshakes in Kentucky!!!! ❤️' },
-            { label: 'Virginia Brown', quote: 'Best fries and cheeseburgers in Kentucky' },
-            { label: 'Chad Cuba', quote: 'Best cheeseburger on the planet hands down. What an awesome little place. Friendly staff, neat little spot with the best cheeseburger I\'ve ever had in my life!!' },
-          ].map((review) => (
-            <ReviewCard key={review.label} name={review.label} text={review.quote} source="Google" />
-          ))}
+        <div className="relative mt-6 -mx-4 sm:mx-0 overflow-hidden review-ticker-fade motion-reduce:overflow-x-auto" aria-label="Google reviews">
+          <div className="flex w-max gap-4 animate-ticker-x hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:overflow-x-auto">
+            {menuReviews.map((review) => (
+              <ReviewCard key={review.label} className="w-[280px] sm:w-[340px] shrink-0" name={review.label} text={review.quote} source="Google" />
+            ))}
+            <div className="flex gap-4 pr-4" aria-hidden="true">
+              {menuReviews.map((review) => (
+                <ReviewCard key={`dup-${review.label}`} className="w-[280px] sm:w-[340px] shrink-0" name={review.label} text={review.quote} source="Google" />
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
