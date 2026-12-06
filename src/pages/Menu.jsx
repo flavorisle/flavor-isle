@@ -41,7 +41,6 @@ import LiveMenuNote from '@/components/menu/LiveMenuNote';
 import SignUpNudge from '@/components/SignUpNudge';
 import OrderAgainSection from '@/components/orderAgain/OrderAgainSection';
 import MadeFreshBanner from '@/components/MadeFreshBanner';
-import MenuReviewSpotlight from '@/components/MenuReviewSpotlight';
 import RestaurantGuruBadge from '@/components/RestaurantGuruBadge';
 import FindSmashiePromo from '@/components/findSmashie/FindSmashiePromo';
 import FamilyBundleCard from '@/components/family/FamilyBundleCard';
@@ -468,11 +467,12 @@ export default function Menu() {
           Hand-patted since 1964 and called the best burgers in Kentucky by people who took the exit to find out. If you are hunting the best burger near I-65 in Kentucky, Exit 38 puts you in our parking lot two minutes after you leave the interstate.
         </p>
         {/* Real Google reviews under the Kentucky burger copy. Approved by Wesley Nov 14, 2026 (issue #295). Additions only. */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: 'A chef passing thru', quote: 'I’m a chef myself, absolutely TOP 3 burgers I’ve ever had in my life including ones I make myself. Mushroom swiss burger was to die for.' },
             { label: 'Tony Houchens', quote: 'Best cheeseburgers and milkshakes in Kentucky!!!! ❤️' },
             { label: 'Virginia Brown', quote: 'Best fries and cheeseburgers in Kentucky' },
+            { label: 'Chad Cuba', quote: 'Best cheeseburger on the planet hands down. What an awesome little place. Friendly staff, neat little spot with the best cheeseburger I\'ve ever had in my life!!' },
           ].map((review) => (
             <ReviewCard key={review.label} name={review.label} text={review.quote} source="Google" />
           ))}
@@ -663,7 +663,6 @@ export default function Menu() {
         }
       </div>
 
-      <MenuReviewSpotlight />
       <MadeFreshBanner />
 
       {/* Floating cart bubble */}
