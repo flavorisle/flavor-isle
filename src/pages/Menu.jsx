@@ -475,14 +475,14 @@ export default function Menu() {
           Hand-patted since 1964 and called the best burgers in Kentucky by people who took the exit to find out. If you are hunting the best burger near I-65 in Kentucky, Exit 38 puts you in our parking lot two minutes after you leave the interstate.
         </p>
         {/* Real Google reviews under the Kentucky burger copy. Approved by Wesley Nov 14, 2026 (issue #295). Additions only. */}
-        <div className="relative mt-6 -mx-4 sm:mx-0 overflow-hidden review-ticker-fade motion-reduce:overflow-x-auto" aria-label="Google reviews">
-          <div className="flex w-max gap-4 animate-ticker-x hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:overflow-x-auto">
+        <div className="relative mt-6 -mx-4 sm:mx-0 review-ticker-fade" aria-label="Google reviews">
+          <div className="review-ticker-track">
             {menuReviews.map((review) => (
-              <ReviewCard key={review.label} className="w-[280px] sm:w-[340px] shrink-0" name={review.label} text={review.quote} source="Google" />
+              <ReviewCard key={review.label} className="w-[280px] sm:w-[340px] shrink-0 mr-4" name={review.label} text={review.quote} source="Google" />
             ))}
-            <div className="flex gap-4 pr-4" aria-hidden="true">
+            <div className="flex shrink-0" aria-hidden="true">
               {menuReviews.map((review) => (
-                <ReviewCard key={`dup-${review.label}`} className="w-[280px] sm:w-[340px] shrink-0" name={review.label} text={review.quote} source="Google" />
+                <ReviewCard key={`dup-${review.label}`} className="w-[280px] sm:w-[340px] shrink-0 mr-4" name={review.label} text={review.quote} source="Google" />
               ))}
             </div>
           </div>

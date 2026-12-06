@@ -341,8 +341,30 @@
   }
 
   .review-ticker-fade {
+    overflow: hidden;
     mask-image: linear-gradient(to right, transparent 0, black 6%, black 94%, transparent 100%);
     -webkit-mask-image: linear-gradient(to right, transparent 0, black 6%, black 94%, transparent 100%);
+  }
+
+  .review-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: review-ticker-x 45s linear infinite;
+  }
+
+  .review-ticker-track:hover,
+  .review-ticker-track:focus-within {
+    animation-play-state: paused;
+  }
+
+  @keyframes review-ticker-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .review-ticker-track { animation: none; }
+    .review-ticker-fade { overflow-x: auto; }
   }
 
   .scrollbar-hide::-webkit-scrollbar { display: none; }
