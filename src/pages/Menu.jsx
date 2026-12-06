@@ -41,6 +41,7 @@ import LiveMenuNote from '@/components/menu/LiveMenuNote';
 import SignUpNudge from '@/components/SignUpNudge';
 import OrderAgainSection from '@/components/orderAgain/OrderAgainSection';
 import MadeFreshBanner from '@/components/MadeFreshBanner';
+import MenuReviewSpotlight from '@/components/MenuReviewSpotlight';
 import RestaurantGuruBadge from '@/components/RestaurantGuruBadge';
 import FindSmashiePromo from '@/components/findSmashie/FindSmashiePromo';
 import FamilyBundleCard from '@/components/family/FamilyBundleCard';
@@ -662,6 +663,7 @@ export default function Menu() {
         }
       </div>
 
+      <MenuReviewSpotlight />
       <MadeFreshBanner />
 
       {/* Floating cart bubble */}
