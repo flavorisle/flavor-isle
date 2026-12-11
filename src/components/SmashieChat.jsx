@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Loader2, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { fetchBusyness } from '@/lib/busynessCache';
 import ReactMarkdown from 'react-markdown';
@@ -10,18 +11,14 @@ import { optimizedImageUrl } from '@/lib/utils';
 // Build the same STORE STATUS / BUSYNESS context the phone + SMS webhooks
 // attach, so web-chat Smashie never guesses whether the store is open.
 // Wrapped in [[CTX]]…[[/CTX]] and stripped before rendering the user's bubble.
-async function buildStatusContext(conversationId) {
-  const [s, orderingResponse] = await Promise.all([
-    fetchBusyness(),
-    base44.functions.invoke('getSmashieOrderingSettings', {}),
-  ]);
+async function buildStatusContext() {
+  const s = await fetchBusyness();
   const closed = s?.busyness_level === 'Closed';
-  const status = !s ? 'STORE STATUS: UNKNOWN. Do not place an order until the status can be verified.' : closed
+  const status = !s ? 'STORE STATUS: UNKNOWN. Do not state whether the store is open.' : closed
     ? `STORE STATUS: CLOSED${s.closure_message ? ` — ${s.closure_message}` : ''}`
     : 'STORE STATUS: OPEN';
   const busy = closed || !s ? '' : `\nBUSYNESS: ${s.busyness_level}${s.estimated_wait ? ` (current wait ${s.estimated_wait})` : ''}`;
-  const channel = '\nCHANNEL: website chat. order_channel: chat. Counter transfers are not possible here. Never use [[TRANSFER]].';
-  return `[[CTX]]${status}${busy}${channel}\nconversation_id: ${conversationId}\n${orderingResponse.data.chat_instruction}[[/CTX]]\n`;
+  return `[[CTX]]${status}${busy}[[/CTX]]\n`;
 }
 
 // Website chat has no caller ID, so a blocked customer is only catchable by the
@@ -84,6 +81,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
   const [blockedInstruction, setBlockedInstruction] = useState('');
   const messagesEndRef = useRef(null);
   const { totalItems } = useCart();
+  const { isAuthenticated, isLoadingAuth } = useAuth();
   // When the cart has food in it, the floating cart bubble sits bottom-right —
   // shift Smashie to the left so the two don't overlap.
   const side = totalItems > 0 ? 'left' : 'right';
@@ -113,9 +111,12 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
 
   const openChat = async () => {
     setOpen(true);
+    // The shopping assistant is for signed-in customers only: its Order tool is
+    // scoped to the account, so a guest gets the sign-in prompt instead.
+    if (!isAuthenticated) return;
     if (!conversation) {
       const conv = await base44.agents.createConversation({
-        agent_name: 'smashie',
+        agent_name: 'smashie_shopping',
         metadata: { name: 'Smashie Chat', channel: 'chat' }
       });
       setConversation(conv);
@@ -140,7 +141,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
       let conv = conversation;
       if (!conv) {
         conv = await base44.agents.createConversation({
-          agent_name: 'smashie',
+          agent_name: 'smashie_shopping',
           metadata: { name: 'Smashie Chat', channel: 'chat' }
         });
         setConversation(conv);
@@ -150,7 +151,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
           setSending(false);
         });
       }
-      const ctx = await buildStatusContext(conv.id);
+      const ctx = await buildStatusContext();
       const blockedCtx = blockedInstruction ? `[[CTX]]${blockedInstruction}[[/CTX]]\n` : '';
       await base44.agents.addMessage(conv, { role: 'user', content: `${ctx}${blockedCtx}${msg}` });
     } catch (e) {
@@ -201,7 +202,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
             <img src={SMASHIE_HEAD} alt="Smashie" className="w-10 h-10 object-cover rounded-full flex-shrink-0" />
             <div className="flex-1">
               <p className="font-heading text-white text-base leading-none">Smashie AI</p>
-              <p className="text-red-200 text-xs mt-0.5">Flavor Isle's Burgers &amp; Shakes Assistant</p>
+              <p className="text-red-200 text-xs mt-0.5">Flavor Isle's Shopping Assistant</p>
             </div>
             <button onClick={() => (embedded && onClose ? onClose() : setOpen(false))} aria-label="Close chat" className="text-white/70 hover:text-white transition-colors">
               <X size={20} />
@@ -210,13 +211,27 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
 
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {messages.length === 0 && !sending &&
+            {!isLoadingAuth && !isAuthenticated &&
+          <div className="text-center py-8">
+                <img src={SMASHIE_HEAD} alt="Smashie" className="w-16 h-16 object-cover rounded-full mx-auto mb-3" />
+                <p className="font-heading text-obsidian-roast mb-1">Sign in to chat with Smashie</p>
+                <p className="text-sm text-muted-foreground">Smashie reads the live menu and only your own orders. Sign in and he can help with yours.</p>
+                <Link
+              to={`/login?returnTo=${encodeURIComponent(window.location.pathname)}`}
+              className="mt-4 inline-flex items-center justify-center rounded-full bg-midnight-cherry px-5 py-2.5 font-heading text-sm text-white hover:bg-red-800 transition-colors">
+              Sign in
+            </Link>
+                <Link to="/register" className="mt-2 block text-xs text-midnight-cherry underline underline-offset-2">Create an account</Link>
+              </div>
+          }
+
+            {isAuthenticated && messages.length === 0 && !sending &&
           <div className="text-center py-8">
                 <img src={SMASHIE_HEAD} alt="Smashie" className="w-16 h-16 object-cover rounded-full mx-auto mb-3" />
                 <p className="font-heading text-obsidian-roast mb-1">Hey there, I'm Smashie!</p>
-                <p className="text-sm text-muted-foreground">Ask me about the menu, ordering options, or just say hi!</p>
+                <p className="text-sm text-muted-foreground">Ask me about the menu, prices, your own orders, or delivery.</p>
                 <div className="mt-4 flex flex-wrap gap-2 justify-center">
-                  {["What's good today?", "Build a shake 🥤", "Take my order", "What are your hours?"].map((q) =>
+                  {["What's good today?", "Build a shake 🥤", "Track my order", "What are your hours?"].map((q) =>
               <button
                 key={q}
                 onClick={() => {setInput(q);}}
@@ -296,7 +311,8 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
+          {/* Input — signed-in customers only */}
+          {isAuthenticated &&
           <div className="p-4 border-t border-border flex flex-wrap gap-2 flex-shrink-0">
             {sendError && (
               <p className="w-full text-xs text-destructive font-body">{sendError}</p>
@@ -317,6 +333,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
               <Send size={16} />
             </button>
           </div>
+          }
         </div>
       }
     </div>);
