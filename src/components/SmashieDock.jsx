@@ -37,14 +37,14 @@ export default function SmashieDock() {
 
   // The mobile tab bar's Smashie tab opens the dock instead of a separate chat.
   // Checkout's help card also passes the problem it wants Smashie to explain,
-  // which drops straight into the chat input.
+  // flagged `send` so Smashie answers it without the customer tapping send.
   useEffect(() => {
     const handler = (e) => {
       setEverOpened(true);
       setOpen(true);
       if (e?.detail?.ask) {
         askCount.current += 1;
-        setAsk({ text: e.detail.ask, n: askCount.current });
+        setAsk({ text: e.detail.ask, n: askCount.current, send: !!e.detail.send });
       }
     };
     window.addEventListener('flavorisle:open-smashie', handler);

@@ -32,7 +32,6 @@ import { checkoutSessionId, logCheckoutAttempt } from '@/lib/checkoutAttempt';
 import { isUsPhone } from '@/lib/phone';
 import OrderAlertsOptIn from '@/components/OrderAlertsOptIn';
 import { normalizeWait } from '@/lib/waitQuote';
-import { isUsPhone } from '@/lib/phone';
 
 const ORDER_TYPE_LABELS = { pickup: 'Pickup', delivery: 'Delivery', dine_in: 'Dine-In' };
 const orderTypeLabel = (orderType, pickupMethod) =>

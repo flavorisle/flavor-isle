@@ -15,7 +15,7 @@ export default function CheckoutSmashieHelp({ reason }) {
 
   const askSmashie = () => {
     window.dispatchEvent(new CustomEvent('flavorisle:open-smashie', {
-      detail: { ask: `I'm stuck at checkout. ${reason} What do I need to fix?` },
+      detail: { ask: `I'm stuck at checkout. ${reason} What do I need to fix?`, send: true },
     }));
   };
 

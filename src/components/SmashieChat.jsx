@@ -70,7 +70,8 @@ const SMASHIE_HEAD = optimizedImageUrl('https://media.base44.com/images/public/6
 
 // `embedded` renders the conversation as panel content for the site-wide dock
 // (issue #340 D2): no launcher of its own, the dock owns the box it sits in.
-// `ask` drops a quick-chip question into the input; `onClose` lets the dock close.
+// `ask` drops a quick-chip question into the input, or sends it when the ask
+// carries `send`; `onClose` lets the dock close.
 export default function SmashieChat({ embedded = false, onClose = null, ask = null }) {
   const [open, setOpen] = useState(embedded);
   const [conversation, setConversation] = useState(null);
@@ -79,6 +80,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const [blockedInstruction, setBlockedInstruction] = useState('');
+  const [ready, setReady] = useState(false);
   const messagesEndRef = useRef(null);
   const { totalItems } = useCart();
   const { isAuthenticated, isLoadingAuth } = useAuth();
@@ -103,11 +105,23 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // A dock quick chip drops its question into the input, ready to send.
+  // A dock quick chip drops its question into the input, ready to send. An ask
+  // that carries `send` (the checkout help card) is sent for the customer as
+  // soon as the conversation is ready, so they never retype a problem they just
+  // told us about. `sentAsk` keeps one ask to one message.
+  const sentAsk = useRef(0);
   useEffect(() => {
-    if (ask?.text) setInput(ask.text);
+    if (!ask?.text) return;
+    if (!ask.send) {
+      setInput(ask.text);
+      return;
+    }
+    if (!isAuthenticated || !ready || sending) return;
+    if (sentAsk.current === ask.n) return;
+    sentAsk.current = ask.n;
+    sendMessage(ask.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ask?.n]);
+  }, [ask?.n, ask?.text, ask?.send, ready, isAuthenticated, sending]);
 
   const openChat = async () => {
     setOpen(true);
@@ -126,11 +140,12 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
         setMessages(data.messages || []);
         setSending(false);
       });
+      setReady(true);
     }
   };
 
-  const sendMessage = async () => {
-    const msg = input.trim();
+  const sendMessage = async (override) => {
+    const msg = String(typeof override === 'string' ? override : input).trim();
     if (!msg || sending) return;
     setSending(true);
     setSendError('');
@@ -150,6 +165,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
           setMessages(data.messages || []);
           setSending(false);
         });
+        setReady(true);
       }
       const ctx = await buildStatusContext();
       const blockedCtx = blockedInstruction ? `[[CTX]]${blockedInstruction}[[/CTX]]\n` : '';
@@ -326,7 +342,7 @@ export default function SmashieChat({ embedded = false, onClose = null, ask = nu
             disabled={sending} />
           
             <button
-            onClick={sendMessage}
+            onClick={() => sendMessage()}
             disabled={sending || !input.trim()}
             className="w-10 h-10 bg-midnight-cherry text-white rounded-full flex items-center justify-center hover:bg-red-800 transition-colors disabled:opacity-40 flex-shrink-0">
             
