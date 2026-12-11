@@ -29,6 +29,7 @@ import { getActiveReferralCode } from '@/lib/referral';
 import { takeTravelerNote } from '@/lib/travelerNote';
 import { analyzeEmail } from '@/lib/emailValidation';
 import { checkoutSessionId, logCheckoutAttempt } from '@/lib/checkoutAttempt';
+import { isUsPhone } from '@/lib/phone';
 import OrderAlertsOptIn from '@/components/OrderAlertsOptIn';
 import { normalizeWait } from '@/lib/waitQuote';
 
@@ -418,11 +419,24 @@ export default function Checkout() {
     if (schedule.mode === 'schedule' && !schedule.scheduledFor) errors.schedule = 'Please choose a time for your order.';
     // Allergy alert ticked — the kitchen needs to know what the allergy is.
     if (hasAllergy && !form.allergy.trim()) errors.allergy = 'Tell us what the allergy is.';
-    if (loyaltyOptIn && !/^\+?1?\d{10}$/.test(form.phone.replace(/[\s().-]/g, ''))) errors.phone = 'Enter a valid phone to join, or uncheck Star Rewards.';
+    // Any real US number passes, however it was typed (see src/lib/phone.js).
+    if (loyaltyOptIn && !isUsPhone(form.phone)) errors.phone = 'Enter a valid phone to join, or uncheck Star Rewards.';
 
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
-      setError('Please complete the highlighted fields to continue.');
+      // A refusal the customer cannot see is a refusal they tap through ten times.
+      // The phone field sits above the pay button, so bring it into view and say
+      // why in the top line as well as under the field.
+      if (errors.phone) {
+        setError('Enter a valid phone number to join Star Rewards, or untick Star Rewards to pay without it.');
+        const el = document.querySelector('input[autocomplete="tel"]');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.focus({ preventScroll: true });
+        }
+      } else {
+        setError('Please complete the highlighted fields to continue.');
+      }
       noteCheckout({ blocked_reason: `Form — ${Object.values(errors).join(' ')}`.slice(0, 500) });
       return;
     }

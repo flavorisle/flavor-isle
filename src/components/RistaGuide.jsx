@@ -1,9 +1,6 @@
 // What the crew titles mean, on the What to Expect page (issue #398).
-//
 // The first three lines are the site's own copy from CrewGlossary.jsx, word for
-// word, so the two places a guest can read them never drift apart. Sproutista is
-// written from its own emblem artwork (the burgers side and the shakes side, both
-// still in training) and is flagged for Wesley's word.
+// word. Sproutista is written from its own emblem artwork.
 
 const RISTAS = [
   {

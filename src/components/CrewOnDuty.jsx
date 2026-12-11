@@ -3,11 +3,8 @@ import { fetchCrew } from '@/lib/crewCache';
 import { crewTitle } from '@/lib/crewTitles';
 
 // "Who's working right now" for the What to Expect page (issue #398).
-//
-// Same feed the top crew band uses — Square's clock by way of the Pulse staff
-// app (getCrewOnDuty via fetchCrew). First name, Isle title and the clock role
-// per person. Nothing stale is ever shown: a feed older than 10 minutes, or one
-// that will not answer, reads as a loading line instead of yesterday's names.
+// Same feed the top crew band uses. Nothing stale is ever shown: a feed older
+// than 10 minutes, or one that will not answer, reads as a line with the number.
 export default function CrewOnDuty({ open }) {
   const [state, setState] = useState({ crew: [], asOf: 0, fresh: false, checked: false });
 
@@ -50,10 +47,7 @@ export default function CrewOnDuty({ open }) {
           {crew.map((person, i) => {
             const title = crewTitle(person.first_name);
             return (
-              <li
-                key={`${person.first_name}-${i}`}
-                className="card-diner p-4 flex items-center gap-3"
-              >
+              <li key={`${person.first_name}-${i}`} className="card-diner p-4 flex items-center gap-3">
                 <span className="w-9 h-9 shrink-0 rounded-full bg-midnight-cherry/10 text-midnight-cherry font-heading text-base flex items-center justify-center">
                   {person.first_name.charAt(0)}
                 </span>

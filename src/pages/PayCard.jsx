@@ -7,10 +7,15 @@ import PayOrderSummary from '@/components/pay/PayOrderSummary';
 import PayTipSelector from '@/components/pay/PayTipSelector';
 import PayPageState from '@/components/pay/PayPageState';
 import { defaultTipPreset, tipAmountFor, tipPresetsFor } from '@/lib/phoneTip';
+import { checkoutSessionId, logCheckoutAttempt } from '@/lib/checkoutAttempt';
 
 const FALLBACK_ERROR =
   'We could not open that payment page. Please try the link again, or call us at (270) 563-4618.';
 const PHONE = '(270) 563-4618';
+
+// One id for this visit to the pay page, so the marker and any refusal land on the
+// same CheckoutAttempt row.
+const PAY_SESSION = checkoutSessionId();
 
 // Our own secure payment page for card orders — the website's food checkout, the
 // Tasty Threads merch checkout, and the short link Smashie texts. The customer sees
@@ -51,6 +56,20 @@ export default function PayCard() {
         setOrder(data);
         setPaid(!!data.paid);
         setTipPreset(defaultTipPreset(data.subtotal || 0));
+        // The marker: this page actually opened for this order. A session that
+        // reaches here and never pays is a walk-away or a wall on the provider's
+        // screen, not a customer who never found the page. Issue #399.
+        logCheckoutAttempt({
+          session_id: PAY_SESSION,
+          stage: 'payment',
+          order_number: orderNumber,
+          customer_email: data.email || '',
+          customer_name: data.first_name || '',
+          subtotal: data.subtotal,
+          total: data.total,
+          item_count: (data.items || []).reduce((n, i) => n + (Number(i.quantity) || 1), 0),
+          items_summary: (data.items || []).slice(0, 6).map((i) => `${Number(i.quantity) || 1}x ${i.name}`).join(', '),
+        });
       })
       .catch((err) => {
         if (active) setLoadError(err?.response?.data?.error || FALLBACK_ERROR);
@@ -101,7 +120,17 @@ export default function PayCard() {
       if (!redirectUrl) throw new Error(res?.data?.error || FALLBACK_ERROR);
       window.location.href = redirectUrl;
     } catch (err) {
-      setPayError(err?.response?.data?.error || err?.message || FALLBACK_ERROR);
+      const reason = err?.response?.data?.error || err?.message || FALLBACK_ERROR;
+      setPayError(reason);
+      // A provider-side refusal is now on the record instead of vanishing.
+      logCheckoutAttempt({
+        session_id: PAY_SESSION,
+        stage: 'payment',
+        order_number: order.order_number,
+        customer_email: order.email || '',
+        customer_name: order.first_name || '',
+        blocked_reason: `Pay — ${reason}`.slice(0, 500),
+      });
     } finally {
       setStarting(false);
     }
