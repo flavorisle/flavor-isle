@@ -34,9 +34,12 @@ export default async function (req) {
     let name = '';
 
     if (source === 'presence') {
-      const user = await base44.auth.me();
-      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-      if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+      // A lapsed or expired session makes this identity check throw ("Authentication
+      // required to view users"). The heartbeat then simply has nothing to record,
+      // so answer normally instead of reporting a failure.
+      const user = await base44.auth.me().catch(() => null);
+      if (!user) return Response.json({ ok: true, recorded: false, reason: 'not signed in' });
+      if (user.role !== 'admin') return Response.json({ ok: true, recorded: false, reason: 'not an admin' });
       email = normalizeEmail(user.email);
       name = user.full_name || '';
     } else {
@@ -47,7 +50,7 @@ export default async function (req) {
     if (!email) return Response.json({ error: 'No admin email on the request' }, { status: 400 });
 
     // Confirm the account really is an admin before writing anything.
-    const accounts = await base44.asServiceRole.entities.User.filter({ email });
+    const accounts = await base44.asServiceRole.entities.User.filter({ email }).catch(() => []);
     const account = accounts && accounts[0];
     if (!account || account.role !== 'admin') {
       return Response.json({ ok: true, recorded: false, reason: 'account is not an admin' });
