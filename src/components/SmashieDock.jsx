@@ -36,8 +36,17 @@ export default function SmashieDock() {
   }, []);
 
   // The mobile tab bar's Smashie tab opens the dock instead of a separate chat.
+  // Checkout's help card also passes the problem it wants Smashie to explain,
+  // which drops straight into the chat input.
   useEffect(() => {
-    const handler = () => { setEverOpened(true); setOpen(true); };
+    const handler = (e) => {
+      setEverOpened(true);
+      setOpen(true);
+      if (e?.detail?.ask) {
+        askCount.current += 1;
+        setAsk({ text: e.detail.ask, n: askCount.current });
+      }
+    };
     window.addEventListener('flavorisle:open-smashie', handler);
     return () => window.removeEventListener('flavorisle:open-smashie', handler);
   }, []);

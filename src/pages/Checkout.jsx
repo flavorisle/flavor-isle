@@ -18,6 +18,7 @@ import Navbar from '@/components/Navbar';
 import CartDrawer from '@/components/CartDrawer';
 import CartItemModifiers from '@/components/CartItemModifiers';
 import CartPriceNotice from '@/components/CartPriceNotice';
+import CheckoutSmashieHelp from '@/components/checkout/CheckoutSmashieHelp';
 import { ORDER_TYPE_IMAGES } from '@/lib/orderTypeImages';
 import useBusinessHours from '@/hooks/useBusinessHours';
 import { hoursSummary, DAY_KEYS, formatTime12 } from '@/lib/businessHours';
@@ -84,6 +85,12 @@ export default function Checkout() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+  // Smashie's checkout offer quotes the exact block: the field messages behind
+  // the generic form banner, or the server's own refusal.
+  const fieldBlock = Object.values(fieldErrors).filter(Boolean);
+  const smashieReason = error === 'Please complete the highlighted fields to continue.' && fieldBlock.length
+    ? fieldBlock.join(' ')
+    : error;
   // Issue #325 Part 3 — a win-back promo code. The browser sends the code only;
   // the amount shown here is what the server worked out for it.
   const [promoInput, setPromoInput] = useState('');
@@ -1021,6 +1028,8 @@ export default function Checkout() {
                   <span>{error}</span>
                 </div>
               )}
+
+              {smashieReason && <CheckoutSmashieHelp reason={smashieReason} />}
 
               {(
                 <>
